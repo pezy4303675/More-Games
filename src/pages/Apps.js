@@ -86,7 +86,7 @@ function Apps() {
         setLoading(false);
       } catch (err) {
         console.error('Erro ao carregar os apps:', err);
-        setError('Erro ao carregar os apps. Por favor, tente novamente mais tarde.');
+        setError('Erro ao carregar os apps. Por favor, tente novamente mais tarde, ou contate o suporte se o problema persistir.'); 
         setLoading(false);
       }
     };
