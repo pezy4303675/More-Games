@@ -23,6 +23,38 @@
   box-shadow: none;
 }
 
+.game-login-help {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.game-login-help p {
+  margin: 0;
+}
+
+.game-open-link {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.game-open-link:hover {
+  text-decoration: underline;
+}
+
 .game-ad-section {
   display: flex;
   flex-direction: column;
@@ -241,6 +273,11 @@
     height: 56.25vw;
     min-height: 220px;
     max-height: 70vh;
+  }
+
+  .game-login-help {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .game-controls {

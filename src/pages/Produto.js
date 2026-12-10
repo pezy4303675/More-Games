@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { doc, getDoc, updateDoc, increment, collection, addDoc, getDocs, query, orderBy, serverTimestamp } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useState, useEffect, useRef } from 'react';
-import { Check, Copy, Eye, Heart, Mail, Share2, X } from 'lucide-react';
+import { Check, Copy, ExternalLink, Eye, Heart, Mail, Share2, X } from 'lucide-react';
 import logo from '../imgs/logo.png';
 import styles from './Produto.module.css';
 
@@ -326,6 +326,16 @@ export default function Produto() {
               </button>
             </div>
           </div>
+        </div>
+
+        <div className={styles['game-login-help']}>
+          <p>
+            Problemas ao iniciar sessão? Alguns navegadores bloqueiam cookies ou autenticação dentro de jogos incorporados.
+            Abre o jogo diretamente para tentar iniciar sessão no site do jogo.
+          </p>
+          <a href={produto.link} target="_blank" rel="noopener noreferrer" className={styles['game-open-link']}>
+            Abrir jogo noutra aba <ExternalLink size={16} aria-hidden="true" />
+          </a>
         </div>
 
         <aside className={styles['game-ad-section']} aria-label="Publicidade">
