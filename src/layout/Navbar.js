@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { NavbarData } from "./NavbarData";
 import { Link, NavLink } from "react-router-dom";
-import { Gamepad2, Gift, Home, LogIn, Menu, Moon, Smartphone, Sun, Ticket, User, X } from "lucide-react";
+import { Gamepad2, Gift, Home, LogIn, Menu, Moon, Smartphone, Sun, Ticket, Trophy, User, X } from "lucide-react";
 import { onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
 import { googleAuth } from "../firebase";
 import { toast } from "react-toastify";
@@ -186,7 +186,8 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
           { label: "Apps", to: "/apps", icon: Smartphone },
           { label: "Recompensas", to: "/rewards", icon: Gift },
           { label: "Resgatar código", to: "/redeem", icon: Ticket },
-          { label: "Meu perfil", to: "/conta", icon: User }
+          { label: "Meu perfil", to: "/conta", icon: User },
+          { label: "Ranking", to: "/ranking", icon: Trophy }
         ].map(({ label, to, icon: Icon }) => (
           <NavLink
             key={to}
@@ -326,7 +327,7 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
           gap: 0.35rem;
           max-width: 130px;
           overflow: hidden;
-          color: white;
+          color: var(--text-primary);
           font-size: 0.75rem;
         }
 
@@ -342,10 +343,10 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
           justify-content: center;
           gap: 0.4rem;
           padding: 0.5rem 0.65rem;
-          border: 1px solid rgba(255, 255, 255, 0.18);
+          border: 1px solid var(--line);
           border-radius: 9px;
-          background: rgba(255, 255, 255, 0.08);
-          color: white;
+          background: var(--surface-raised);
+          color: var(--text-primary);
           font-size: 0.75rem;
           font-weight: 600;
           white-space: nowrap;
@@ -353,7 +354,8 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
         }
 
         .google-auth-button:hover:not(:disabled) {
-          background: rgba(104, 66, 255, 0.35);
+          border-color: var(--accent);
+          background: var(--surface);
         }
 
         .google-auth-button:disabled {

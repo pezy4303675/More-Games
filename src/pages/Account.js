@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { Clock3, Gamepad2, Gift, History, User } from 'lucide-react';
 import FriendsPanel from '../components/FriendsPanel';
 import { googleAuth, progressDb } from '../firebase';
+import { saveLeaderboardPreference } from '../playerProgress';
 import styles from './Account.module.css';
 
 function formatDate(timestamp) {
@@ -21,6 +22,9 @@ function Account() {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [leaderboardOptIn, setLeaderboardOptIn] = useState(false);
+  const [savingLeaderboardPreference, setSavingLeaderboardPreference] = useState(false);
+  const [leaderboardError, setLeaderboardError] = useState('');
 
   useEffect(() => onAuthStateChanged(googleAuth, (currentUser) => {
     setUser(currentUser);
@@ -46,8 +50,10 @@ function Account() {
       setProgress((currentProgress) => ({
         ...currentProgress,
         playerId: localStorage.getItem('playerId') || currentProgress?.playerId,
-        timeOnSite: Number.parseInt(localStorage.getItem('timeOnSite') || '0', 10)
+        timeOnSite: Number.parseInt(localStorage.getItem('timeOnSite') || '0', 10),
+        leaderboardOptIn: localStorage.getItem('leaderboardOptIn') === 'true'
       }));
+      setLeaderboardOptIn(localStorage.getItem('leaderboardOptIn') === 'true');
     };
     window.addEventListener('player-progress-updated', updateLocalProgress);
 
@@ -65,8 +71,11 @@ function Account() {
           ? progressSnapshot.data()
           : {
             playerId: localStorage.getItem('playerId'),
-            timeOnSite: Number.parseInt(localStorage.getItem('timeOnSite') || '0', 10)
+            timeOnSite: Number.parseInt(localStorage.getItem('timeOnSite') || '0', 10),
+            leaderboardOptIn: false
           });
+        setLeaderboardOptIn(progressSnapshot.exists()
+          && progressSnapshot.data().leaderboardOptIn === true);
         setHistory(historySnapshot.docs.map((historyDoc) => ({
           id: historyDoc.id,
           ...historyDoc.data()
@@ -89,6 +98,22 @@ function Account() {
       window.removeEventListener('player-progress-updated', updateLocalProgress);
     };
   }, [user]);
+
+  const handleLeaderboardPreferenceChange = async (event) => {
+    const enabled = event.target.checked;
+    setSavingLeaderboardPreference(true);
+    setLeaderboardError('');
+    try {
+      await saveLeaderboardPreference(enabled);
+      setLeaderboardOptIn(enabled);
+      setProgress((currentProgress) => ({ ...currentProgress, leaderboardOptIn: enabled }));
+    } catch (preferenceError) {
+      console.error('Erro ao atualizar participação no ranking:', preferenceError);
+      setLeaderboardError('Não foi possível guardar a preferência. Confirma as regras do Firestore.');
+    } finally {
+      setSavingLeaderboardPreference(false);
+    }
+  };
 
   if (!authReady) {
     return <main className={styles.page}><p>A carregar a conta...</p></main>;
@@ -138,7 +163,28 @@ function Account() {
         </div>
       </section>
 
-      <FriendsPanel user={user} />
+      <section className={styles.leaderboardCard} aria-label="Participação no ranking">
+        <div>
+          <strong>Ranking de horas</strong>
+          <p>
+            Se participares, o teu nome, foto, ID de jogador e horas acumuladas ficam visíveis
+            a jogadores com sessão iniciada. O e-mail e o histórico não são publicados.
+          </p>
+          <Link to="/ranking">Ver ranking</Link>
+        </div>
+        <label className={styles.leaderboardToggle}>
+          <input
+            type="checkbox"
+            checked={leaderboardOptIn}
+            onChange={handleLeaderboardPreferenceChange}
+            disabled={savingLeaderboardPreference}
+          />
+          <span>{savingLeaderboardPreference ? 'A guardar...' : 'Participar'}</span>
+        </label>
+        {leaderboardError && <p className={styles.error} role="alert">{leaderboardError}</p>}
+      </section>
+
+      <FriendsPanel user={user} playerId={progress?.playerId || localStorage.getItem('playerId')} />
 
       <section className={styles.historySection}>
         <div className={styles.historyHeading}>

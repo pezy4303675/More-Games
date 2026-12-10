@@ -39,6 +39,22 @@
   line-height: 1.5;
 }
 
+.inviteButton {
+  margin-bottom: 1.25rem;
+  padding: 0.7rem 0.95rem;
+  border: 0;
+  border-radius: 9px;
+  background: var(--accent);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.inviteButton:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
 .addForm label {
   display: block;
   margin-bottom: 0.4rem;

@@ -20,6 +20,7 @@ import Apps from './pages/Apps';
 import Contacto from './pages/Contacto';
 import Dashboard from './pages/Dashboard';
 import Home from './pages/Home';
+import Leaderboard from './pages/Leaderboard';
 import Jogosdownload from './pages/Jogosdownload';
 import Login from './pages/Login';
 import Pagames from './pages/Pagames';
@@ -67,6 +68,7 @@ function App() {
           <Route path="/rewards" element={<Rewards />} />
           <Route path="/redeem" element={<Redeem />} />
           <Route path="/conta" element={<Account />} />
+          <Route path="/ranking" element={<Leaderboard />} />
           <Route path="/dashboard" element={
             localStorage.getItem('isAuthenticated') ? 
             <Dashboard /> : 

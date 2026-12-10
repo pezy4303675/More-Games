@@ -105,6 +105,52 @@
   font-size: 1.1rem;
 }
 
+.leaderboardCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.leaderboardCard > div {
+  max-width: 38rem;
+}
+
+.leaderboardCard p {
+  margin: 0.4rem 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.leaderboardCard a {
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.leaderboardToggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.leaderboardToggle input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--accent);
+}
+
 .historySection {
   margin-top: 1.5rem;
   padding: 1.25rem;
@@ -231,6 +277,12 @@
 
   .historySection {
     padding: 1rem 0.75rem;
+  }
+
+  .leaderboardCard {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 1rem;
   }
 
   .historyHeading {

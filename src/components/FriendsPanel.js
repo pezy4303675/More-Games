@@ -17,8 +17,10 @@ function getErrorMessage(error) {
   return error.message || 'Não foi possível concluir a ação. Tenta novamente.';
 }
 
-function FriendsPanel({ user }) {
-  const [playerId, setPlayerId] = useState('');
+function FriendsPanel({ user, playerId: ownPlayerId }) {
+  const [friendPlayerId, setFriendPlayerId] = useState(() => (
+    new URLSearchParams(window.location.search).get('friend')?.trim().toUpperCase() || ''
+  ));
   const [friends, setFriends] = useState([]);
   const [requests, setRequests] = useState([]);
   const [blockedPlayers, setBlockedPlayers] = useState([]);
@@ -67,14 +69,47 @@ function FriendsPanel({ user }) {
 
   const handleSendRequest = async (event) => {
     event.preventDefault();
-    const normalizedId = playerId.trim().toUpperCase();
+    const normalizedId = friendPlayerId.trim().toUpperCase();
     if (!normalizedId) return;
     const sent = await runAction(
       normalizedId,
       () => sendFriendRequest(normalizedId),
       'Pedido de amizade enviado.'
     );
-    if (sent) setPlayerId('');
+    if (sent) setFriendPlayerId('');
+  };
+
+  const handleShareInvite = async () => {
+    if (!ownPlayerId) {
+      setError('O teu ID de jogador ainda está a carregar. Tenta novamente dentro de momentos.');
+      return;
+    }
+
+    const inviteUrl = new URL('/conta', window.location.origin);
+    inviteUrl.searchParams.set('friend', ownPlayerId);
+    const shareData = {
+      title: 'Adiciona-me no More Games',
+      text: `Envia-me um pedido de amizade no More Games. O meu ID é ${ownPlayerId}.`,
+      url: inviteUrl.toString()
+    };
+
+    setMessage('');
+    setError('');
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share(shareData);
+        setMessage('Convite partilhado.');
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareData.url);
+        setMessage('Link de convite copiado. Envia-o aos teus amigos.');
+      } else {
+        throw new Error('Este navegador não permite partilhar nem copiar automaticamente. Partilha o teu ID: ' + ownPlayerId);
+      }
+    } catch (shareError) {
+      if (shareError.name === 'AbortError') return;
+      console.error('Erro ao partilhar convite de amizade:', shareError);
+      setError(shareError.message || 'Não foi possível partilhar o convite.');
+    }
   };
 
   return (
@@ -88,22 +123,31 @@ function FriendsPanel({ user }) {
       </header>
 
       <p className={styles.description}>
-        Envia pedidos pelo ID de jogador. Só mostrámos o nome e a foto do perfil; o e-mail nunca é partilhado.
+        Convida amigos com um link ou envia um pedido pelo ID. O e-mail nunca é partilhado.
       </p>
+
+      <button
+        type="button"
+        className={styles.inviteButton}
+        onClick={handleShareInvite}
+        disabled={!ownPlayerId}
+      >
+        Convidar amigos
+      </button>
 
       <form className={styles.addForm} onSubmit={handleSendRequest}>
         <label htmlFor="friend-player-id">ID de jogador</label>
         <div className={styles.formRow}>
           <input
             id="friend-player-id"
-            value={playerId}
-            onChange={(event) => setPlayerId(event.target.value)}
+            value={friendPlayerId}
+            onChange={(event) => setFriendPlayerId(event.target.value)}
             placeholder="Ex.: MORE-A1B2C3D"
             autoComplete="off"
             maxLength={32}
           />
-          <button type="submit" disabled={!playerId.trim() || Boolean(busyId)}>
-            {busyId === playerId.trim().toUpperCase() ? 'A enviar...' : 'Enviar pedido'}
+          <button type="submit" disabled={!friendPlayerId.trim() || Boolean(busyId)}>
+            {busyId === friendPlayerId.trim().toUpperCase() ? 'A enviar...' : 'Enviar pedido'}
           </button>
         </div>
       </form>

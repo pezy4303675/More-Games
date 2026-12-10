@@ -22,7 +22,8 @@ function Privacidade() {
           <p className="tjh">
             Usamos essas informações para mostrar seu perfil e sincronizar seu progresso entre dispositivos.
             Para encontrar amigos, seu nome, foto e ID de jogador podem ser vistos por pessoas autenticadas que pesquisem
-            seu ID ou tenham uma amizade aceite. Seu e-mail, tempo acumulado e histórico permanecem privados.
+            seu ID ou tenham uma amizade aceite. A participação no ranking é opcional: se ativada, seu nome, foto, ID de
+            jogador e tempo acumulado ficam visíveis a usuários autenticados. Seu e-mail e histórico permanecem privados.
             A autenticação e os dados de progresso são processados pelo Firebase/Google, conforme as políticas desses serviços.
           </p>
         </section>

@@ -1,4 +1,4 @@
-import { Home, Smartphone, Gift, Ticket, User } from "lucide-react";
+import { Home, Smartphone, Gift, Ticket, User, Trophy } from "lucide-react";
 
 
 export const NavbarData = [
@@ -21,5 +21,9 @@ export const NavbarData = [
     {
     icon:<button><User strokeWidth={3} className="text-[#0ca1ff]" /></button>,
     link:'/conta'
+    },
+    {
+    icon:<button><Trophy strokeWidth={3} className="text-[#0ca1ff]" /></button>,
+    link:'/ranking'
     }
     ]
