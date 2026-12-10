@@ -40,6 +40,16 @@ async function writeAccountProgress(userId, playerId, timeOnSite, updatedAt) {
   }, { merge: true });
 }
 
+async function writePublicProfile(user, playerId) {
+  await setDoc(doc(progressDb, 'publicProfiles', playerId), {
+    uid: user.uid,
+    playerId,
+    displayName: user.displayName || 'Jogador',
+    photoURL: user.photoURL || null,
+    updatedAt: serverTimestamp()
+  }, { merge: true });
+}
+
 export async function loadPlayerProgress(user) {
   const storedOwner = localStorage.getItem(OWNER_KEY);
   const ownsLocalProgress = !storedOwner || storedOwner === user.uid;
@@ -72,6 +82,7 @@ export async function loadPlayerProgress(user) {
       await writeAccountProgress(user.uid, playerId, timeOnSite, updatedAt);
     }
     saveLocalProgress(playerId, timeOnSite, user.uid, updatedAt);
+    await writePublicProfile(user, playerId);
     return { playerId, timeOnSite };
   }
 
@@ -92,6 +103,7 @@ export async function loadPlayerProgress(user) {
 
   await writeAccountProgress(user.uid, playerId, timeOnSite, now);
   saveLocalProgress(playerId, timeOnSite, user.uid, now);
+  await writePublicProfile(user, playerId);
   return { playerId, timeOnSite };
 }
 

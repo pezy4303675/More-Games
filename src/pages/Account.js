@@ -3,6 +3,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { collection, doc, getDoc, getDocs, limit, orderBy, query } from 'firebase/firestore';
 import { Link } from 'react-router-dom';
 import { Clock3, Gamepad2, Gift, History, User } from 'lucide-react';
+import FriendsPanel from '../components/FriendsPanel';
 import { googleAuth, progressDb } from '../firebase';
 import styles from './Account.module.css';
 
@@ -73,7 +74,9 @@ function Account() {
       } catch (loadError) {
         console.error('Erro ao carregar perfil e histórico:', loadError);
         if (!cancelled) {
-          setError('Não foi possível carregar o histórico. Verifica se o Firestore e as regras estão configurados.');
+          setError(loadError.code === 'permission-denied'
+            ? 'O Firestore recusou o acesso ao histórico. Confirma as regras para playerProgress/{uid}/history/{entryId}.'
+            : 'Não foi possível carregar o histórico. Confirma que o Firestore está criado e acessível.');
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -134,6 +137,8 @@ function Account() {
           <strong>{Math.floor(minutes / 60)}h {minutes % 60}min</strong>
         </div>
       </section>
+
+      <FriendsPanel user={user} />
 
       <section className={styles.historySection}>
         <div className={styles.historyHeading}>

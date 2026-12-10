@@ -21,8 +21,9 @@ function Privacidade() {
           <h2 className="tgh text-blue-400 mb-3">Uso e armazenamento das informações</h2>
           <p className="tjh">
             Usamos essas informações para mostrar seu perfil e sincronizar seu progresso entre dispositivos.
-            O perfil e o histórico da conta não são exibidos a outros jogadores. A autenticação e os dados de progresso
-            são processados pelo Firebase/Google, conforme as políticas desses serviços.
+            Para encontrar amigos, seu nome, foto e ID de jogador podem ser vistos por pessoas autenticadas que pesquisem
+            seu ID ou tenham uma amizade aceite. Seu e-mail, tempo acumulado e histórico permanecem privados.
+            A autenticação e os dados de progresso são processados pelo Firebase/Google, conforme as políticas desses serviços.
           </p>
         </section>
 
