@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { NavbarData } from "./NavbarData";
 import { Link, NavLink } from "react-router-dom";
-import { Gamepad2, Gift, Home, Menu, Moon, RefreshCcw, Smartphone, Sun, Ticket, User, X } from "lucide-react";
-import { db } from "../firebase";
+import { Gamepad2, Gift, Home, LogIn, Menu, Moon, RefreshCcw, Smartphone, Sun, Ticket, User, X } from "lucide-react";
+import { onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
+import { auth, db } from "../firebase";
 import { doc, getDoc } from "firebase/firestore";
+import { toast } from "react-toastify";
 import favicon from '../imgs/ChatGPT_Image_9_04_2025__13_54_52-removebg-preview.png'
 import logo from '../imgs/logo.png'
 
@@ -14,6 +16,9 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
   const [showRecoverModal, setShowRecoverModal] = useState(false);
   const [recoverId, setRecoverId] = useState("");
   const [recoverError, setRecoverError] = useState("");
+  const [authUser, setAuthUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [isSigningIn, setIsSigningIn] = useState(false);
 
   useEffect(() => {
     // Busca o ID do Jogador gerado pelo TimeTracker
@@ -28,6 +33,45 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
     window.addEventListener('storage', handleStorageChange);
     return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
+
+  useEffect(() => onAuthStateChanged(auth, (user) => {
+    setAuthUser(user);
+    setAuthReady(true);
+  }, (error) => {
+    console.error("Erro ao verificar sessão Google:", error);
+    toast.error("Não foi possível verificar a sessão Google.");
+    setAuthReady(true);
+  }), []);
+
+  const handleGoogleSignIn = async () => {
+    setIsSigningIn(true);
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+      toast.success("Sessão iniciada no More Games. O login nos jogos é separado.");
+    } catch (error) {
+      console.error("Erro ao iniciar sessão Google:", error);
+      if (error.code !== "auth/popup-closed-by-user") {
+        const message = error.code === "auth/operation-not-allowed"
+          ? "Ativa o login Google nas definições de autenticação do Firebase."
+          : error.code === "auth/unauthorized-domain"
+            ? "Este domínio ainda não está autorizado no Firebase Authentication."
+            : "Não foi possível iniciar sessão com Google. Tenta novamente.";
+        toast.error(message);
+      }
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleGoogleSignOut = async () => {
+    try {
+      await signOut(auth);
+      toast.success("Sessão terminada.");
+    } catch (error) {
+      console.error("Erro ao terminar sessão Google:", error);
+      toast.error("Não foi possível terminar sessão. Tenta novamente.");
+    }
+  };
 
   const handleSearch = (e) => {
     setQuery(e.target.value);
@@ -114,6 +158,34 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
           >
             {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
           </button>
+
+          {authReady && (
+            <div className="google-auth">
+              {authUser ? (
+                <>
+                  <span className="google-auth-user" title={authUser.email || authUser.displayName}>
+                    <User size={15} />
+                    <span>{authUser.displayName || authUser.email}</span>
+                  </span>
+                  <button type="button" className="google-auth-button" onClick={handleGoogleSignOut}>
+                    Sair
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="google-auth-button"
+                  onClick={handleGoogleSignIn}
+                  disabled={isSigningIn}
+                  aria-label="Entrar com Google no More Games"
+                  title="Entrar com Google no More Games; não inicia sessão nos jogos"
+                >
+                  <LogIn size={16} />
+                  <span>{isSigningIn ? "A entrar..." : "Entrar com Google"}</span>
+                </button>
+              )}
+            </div>
+          )}
 
           <div className="player-id-badge">
             <div className="id-info">
@@ -314,6 +386,53 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
         }
 
+        .google-auth {
+          display: flex;
+          align-items: center;
+          gap: 0.4rem;
+        }
+
+        .google-auth-user {
+          display: flex;
+          align-items: center;
+          gap: 0.35rem;
+          max-width: 130px;
+          overflow: hidden;
+          color: white;
+          font-size: 0.75rem;
+        }
+
+        .google-auth-user span {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .google-auth-button {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.4rem;
+          padding: 0.5rem 0.65rem;
+          border: 1px solid rgba(255, 255, 255, 0.18);
+          border-radius: 9px;
+          background: rgba(255, 255, 255, 0.08);
+          color: white;
+          font-size: 0.75rem;
+          font-weight: 600;
+          white-space: nowrap;
+          cursor: pointer;
+        }
+
+        .google-auth-button:hover:not(:disabled) {
+          background: rgba(104, 66, 255, 0.35);
+        }
+
+        .google-auth-button:disabled {
+          cursor: wait;
+          opacity: 0.65;
+        }
+
         .id-info {
           display: flex;
           align-items: center;
@@ -434,6 +553,9 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
           .navbar-right { gap: 0.4rem; }
           .nav-links { gap: 0.15rem; }
           .nav-link { padding: 0.4rem; }
+          .google-auth-button[aria-label] span { display: none; }
+          .google-auth-button { padding: 0.45rem; }
+          .google-auth-user { display: none; }
           .logo { width: 62px; }
           .searchbar { padding: 0.55rem 0.8rem; }
           .search-icon { width: 16px; height: 16px; }
