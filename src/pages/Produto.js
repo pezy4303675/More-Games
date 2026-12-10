@@ -114,7 +114,7 @@ export default function Produto() {
         };
         
         fetchProduto();
-    }, [id, db]);
+    }, [id]);
 
     const handleLike = async (e) => {
         e.preventDefault();
