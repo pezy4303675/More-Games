@@ -276,7 +276,7 @@ export default function AppDetalhe() {
                 </button>
               ))}
             </div>
-            <div style={{ color: '#fff' }}>
+            <div style={{ color: 'var(--text-primary)' }}>
               {avgRating.toFixed(1)} / 5 ({ratingCount} avaliações)
             </div>
           </div>
@@ -289,18 +289,18 @@ export default function AppDetalhe() {
               value={newComment}
               onChange={(e) => setNewComment(e.target.value)}
               placeholder="Escreva um comentário..."
-              style={{ flex: 1, padding: '0.8rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(0,0,0,0.2)', color: '#fff' }}
+              style={{ flex: 1, padding: '0.8rem', borderRadius: '8px', border: '1px solid var(--line)', background: 'var(--surface-raised)', color: 'var(--text-primary)' }}
             />
             <button type="submit" style={{ padding: '0.8rem 1rem', borderRadius: '8px', background: '#6842ff', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600 }}>
               Comentar
             </button>
           </form>
           <div style={{ display: 'grid', gap: '0.75rem' }}>
-            {comments.length === 0 && <div style={{ color: '#bbb' }}>Seja o primeiro a comentar.</div>}
+            {comments.length === 0 && <div style={{ color: 'var(--text-muted)' }}>Seja o primeiro a comentar.</div>}
             {comments.map(c => (
-              <div key={c.id} style={{ background: 'rgba(19,20,30,0.9)', borderRadius: '8px', padding: '0.75rem', border: '1px solid rgba(255,255,255,0.08)' }}>
-                <div style={{ color: '#fff' }}>{c.text}</div>
-                <div style={{ color: '#999', fontSize: '0.8rem', marginTop: '0.25rem' }}>
+              <div key={c.id} style={{ background: 'var(--surface-raised)', borderRadius: '8px', padding: '0.75rem', border: '1px solid var(--line)' }}>
+                <div style={{ color: 'var(--text-primary)' }}>{c.text}</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '0.25rem' }}>
                   {c.createdAt?.seconds ? new Date(c.createdAt.seconds * 1000).toLocaleString('pt-BR') : 'Agora'}
                 </div>
               </div>
@@ -318,7 +318,7 @@ export default function AppDetalhe() {
             <Link to="/sobre" className={styles['footer-link']}>Sobre</Link>
           </div>
         </div>
-        <h3 className={styles.copyright}>© 2025 More Games. Todos direitos reservados.</h3>
+        <h3 className={styles.copyright}>© {new Date().getFullYear()} More Games. Todos direitos reservados.</h3>
       </div>
     </div>
   );

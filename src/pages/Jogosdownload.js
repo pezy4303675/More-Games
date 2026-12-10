@@ -95,7 +95,7 @@ export default function Jogosdownload() {
             <Link to="/sobre" className={styles['footer-link']}>Sobre</Link>
           </div>
         </div>
-        <h3 className={styles.copyright}>© 2025 More Games. Todos direitos reservados.</h3>
+        <h3 className={styles.copyright}>© {new Date().getFullYear()} More Games. Todos direitos reservados.</h3>
       </div>
     </div>
   );

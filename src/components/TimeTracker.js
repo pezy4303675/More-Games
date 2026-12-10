@@ -95,13 +95,13 @@ const afkModalStyle = {
 };
 
 const afkBoxStyle = {
-  background: '#1a1b26',
+  background: 'var(--surface)',
   padding: '2rem',
   borderRadius: '15px',
   textAlign: 'center',
   border: '2px solid #6842ff',
   maxWidth: '300px',
-  color: 'white'
+  color: 'var(--text-primary)'
 };
 
 const afkButtonStyle = {

@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { NavbarData } from "./NavbarData";
 import { Link, NavLink } from "react-router-dom";
-import { User, RefreshCcw, X } from "lucide-react";
+import { Gamepad2, Gift, Home, Menu, Moon, RefreshCcw, Smartphone, Sun, Ticket, User, X } from "lucide-react";
 import { db } from "../firebase";
 import { doc, getDoc } from "firebase/firestore";
 import favicon from '../imgs/ChatGPT_Image_9_04_2025__13_54_52-removebg-preview.png'
 import logo from '../imgs/logo.png'
 
-function Navbar({ setSearchQuery }) {
+function Navbar({ setSearchQuery, theme, onToggleTheme }) {
   const [query, setQuery] = useState("");
   const [playerId, setPlayerId] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showRecoverModal, setShowRecoverModal] = useState(false);
   const [recoverId, setRecoverId] = useState("");
   const [recoverError, setRecoverError] = useState("");
@@ -63,6 +64,15 @@ function Navbar({ setSearchQuery }) {
     <>
       <div className="navbar">
         <div className="navbar-left">
+          <button
+            type="button"
+            className="menu-toggle"
+            onClick={() => setSidebarOpen((open) => !open)}
+            aria-label={sidebarOpen ? "Fechar menu" : "Abrir menu"}
+            aria-expanded={sidebarOpen}
+          >
+            {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
           <Link to="/" className="logo-container">
             <img src={logo} alt="Logo" className="logo" draggable="false" />
           </Link>
@@ -73,7 +83,7 @@ function Navbar({ setSearchQuery }) {
             <img src={favicon} alt="Search icon" className="search-icon" draggable="false" />
             <input
               type="text"
-              placeholder="O que quer jogar hoje..."
+              placeholder="Pesquisar jogos e categorias..."
               value={query}
               onChange={handleSearch}
               className="search-input"
@@ -95,6 +105,16 @@ function Navbar({ setSearchQuery }) {
             ))}
           </div>
 
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={onToggleTheme}
+            aria-label={`Ativar modo ${theme === "light" ? "escuro" : "claro"}`}
+            title={`Modo ${theme === "light" ? "escuro" : "claro"}`}
+          >
+            {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
+          </button>
+
           <div className="player-id-badge">
             <div className="id-info">
               <User size={14} />
@@ -106,6 +126,36 @@ function Navbar({ setSearchQuery }) {
           </div>
         </div>
       </div>
+
+      {sidebarOpen && (
+        <button
+          type="button"
+          className="sidebar-backdrop"
+          onClick={() => setSidebarOpen(false)}
+          aria-label="Fechar menu"
+        />
+      )}
+      <aside className={`game-sidebar${sidebarOpen ? " is-open" : ""}`} aria-label="Navegação do site">
+        <div className="game-sidebar-heading">Explorar</div>
+        {[
+          { label: "Início", to: "/", icon: Home },
+          { label: "Jogos", to: "/jogos", icon: Gamepad2 },
+          { label: "Apps", to: "/apps", icon: Smartphone },
+          { label: "Recompensas", to: "/rewards", icon: Gift },
+          { label: "Resgatar código", to: "/redeem", icon: Ticket }
+        ].map(({ label, to, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) => `game-sidebar-link${isActive ? " active" : ""}`}
+            onClick={() => setSidebarOpen(false)}
+            title={label}
+          >
+            <Icon size={20} />
+            <span>{label}</span>
+          </NavLink>
+        ))}
+      </aside>
 
       {showRecoverModal && (
         <div className="modal-overlay">
@@ -304,11 +354,11 @@ function Navbar({ setSearchQuery }) {
         }
 
         .recover-modal {
-          background: #1a1b26;
+          background: var(--surface);
           width: 100%;
           max-width: 420px;
           border-radius: 24px;
-          border: 1px solid rgba(104, 66, 255, 0.4);
+          border: 1px solid var(--line);
           box-shadow: 0 30px 60px rgba(0,0,0,0.5);
           animation: modalAppear 0.3s ease-out;
         }
@@ -323,20 +373,20 @@ function Navbar({ setSearchQuery }) {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+          border-bottom: 1px solid var(--line);
         }
 
-        .modal-body { padding: 2rem; }
-        .modal-description { color: #9499c3; font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem; }
+        .modal-body { padding: 2rem; color: var(--text-primary); }
+        .modal-description { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem; }
         .input-group label { display: block; color: #6842ff; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; margin-bottom: 0.5rem; }
         
         .recover-input {
           width: 100%;
           padding: 1rem;
-          background: rgba(0, 0, 0, 0.2);
+          background: var(--surface-raised);
           border: 2px solid rgba(104, 66, 255, 0.2);
           border-radius: 12px;
-          color: white;
+          color: var(--text-primary);
           font-family: monospace;
           font-size: 1.1rem;
           text-transform: uppercase;
@@ -365,15 +415,41 @@ function Navbar({ setSearchQuery }) {
 
         @media (max-width: 768px) {
           .navbar {
-            padding: 0.8rem 1rem;
-            margin: 0;
-            border-radius: 0;
+            box-sizing: border-box;
+            width: calc(100% - 24px);
+            height: auto;
+            flex-wrap: wrap;
+            padding: 0.65rem 0.75rem;
+            margin: 0 12px;
+            border-radius: 14px;
             top: 0;
-            gap: 0.5rem;
+            gap: 0.6rem;
           }
-          .navbar-center { display: none; }
-          .nav-links { gap: 0.25rem; }
-          .logo { width: 70px; }
+          .navbar-center {
+            display: flex;
+            order: 3;
+            flex: 1 0 100%;
+            max-width: none;
+          }
+          .navbar-right { gap: 0.4rem; }
+          .nav-links { gap: 0.15rem; }
+          .nav-link { padding: 0.4rem; }
+          .logo { width: 62px; }
+          .searchbar { padding: 0.55rem 0.8rem; }
+          .search-icon { width: 16px; height: 16px; }
+        }
+
+        @media (max-width: 420px) {
+          .navbar {
+            width: calc(100% - 16px);
+            margin: 0 8px;
+            padding: 0.55rem;
+          }
+          .navbar-right { gap: 0.2rem; }
+          .nav-link { padding: 0.3rem; }
+          .player-id-badge { gap: 0.3rem; padding: 0.35rem; }
+          .id-info svg { display: none; }
+          .logo { width: 56px; }
         }
       `}</style>
     </>

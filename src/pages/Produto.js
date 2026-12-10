@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { doc, getDoc, updateDoc, increment, collection, addDoc, getDocs, query, orderBy, serverTimestamp } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useState, useEffect, useRef } from 'react';
-import { Heart, Eye } from 'lucide-react';
+import { Check, Copy, Eye, Heart, Mail, Share2, X } from 'lucide-react';
 import logo from '../imgs/logo.png';
 import styles from './Produto.module.css';
 
@@ -20,6 +20,8 @@ export default function Produto() {
     const [userRating, setUserRating] = useState(0);
     const [comments, setComments] = useState([]);
     const [newComment, setNewComment] = useState('');
+    const [showShareDialog, setShowShareDialog] = useState(false);
+    const [shareStatus, setShareStatus] = useState('');
     const frameContainerRef = useRef(null);
     const adContainerRef = useRef(null);
 
@@ -56,6 +58,16 @@ export default function Produto() {
             document.removeEventListener('fullscreenchange', handleFsChange);
         };
     }, []);
+
+    useEffect(() => {
+        if (!showShareDialog) return;
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') setShowShareDialog(false);
+        };
+        document.addEventListener('keydown', handleKeyDown);
+        return () => document.removeEventListener('keydown', handleKeyDown);
+    }, [showShareDialog]);
 
     useEffect(() => {
         const fetchProduto = async () => {
@@ -177,12 +189,48 @@ export default function Produto() {
         }
     };
 
+    const handleCopyShareLink = async () => {
+        try {
+            await navigator.clipboard.writeText(window.location.href);
+            setShareStatus('Link copiado para a área de transferência.');
+        } catch (error) {
+            console.error('Erro ao copiar link do jogo:', error);
+            setShareStatus('Não foi possível copiar o link. Tente novamente.');
+        }
+    };
+
+    const handleNativeShare = async () => {
+        if (!navigator.share) {
+            await handleCopyShareLink();
+            return;
+        }
+
+        try {
+            await navigator.share({
+                title: `${produto.nome} | More Games`,
+                text: `Experimenta ${produto.nome} no More Games!`,
+                url: window.location.href
+            });
+        } catch (error) {
+            if (error.name !== 'AbortError') {
+                console.error('Erro ao partilhar jogo:', error);
+                setShareStatus('Não foi possível abrir as opções de partilha.');
+            }
+        }
+    };
+
     if (loading) return <div>Carregando...</div>;
     if (!produto) return <p>Produto não encontrado.</p>;
+
+    const shareUrl = encodeURIComponent(window.location.href);
+    const emailSubject = encodeURIComponent(`Joga ${produto.nome} no More Games`);
+    const emailBody = encodeURIComponent(`Experimenta este jogo: ${produto.nome}\n${window.location.href}`);
+    const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`;
+    const emailShareUrl = `mailto:?subject=${emailSubject}&body=${emailBody}`;
   
     return (
       <div className={styles['produto-container']}>
-        <div ref={frameContainerRef} style={{ position: 'relative' }}>
+        <div ref={frameContainerRef} className={styles['game-stage']} style={{ position: 'relative' }}>
           <iframe 
             src={produto.link} 
             className={`${styles['game-frame']} ${isFullscreen ? styles['game-frame-fullscreen'] : ''}`} 
@@ -222,7 +270,7 @@ export default function Produto() {
               } catch {}
             }}
           ></iframe>
-          <div style={{ position: 'absolute', left: 12, right: 12, bottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', pointerEvents: 'none' }}>
+          <div className={styles['game-controls']} style={{ position: 'absolute', left: 12, right: 12, bottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', pointerEvents: 'none' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', pointerEvents: 'auto' }}>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(0,0,0,0.5)', padding: '8px 12px', borderRadius: '999px', border: '1px solid rgba(255,255,255,0.25)' }}>
                 <Eye size={18} color="#fff" /> <span style={{ fontSize: '1rem', fontWeight: 700, color: '#fff' }}>{views}</span>
@@ -287,6 +335,22 @@ export default function Produto() {
 
         <div className={styles['info-container']}>
           <h1 className={styles['game-title']}>{produto.nome}</h1>
+          <div className={styles['share-toolbar']}>
+            <p>Gostaste do jogo? Partilha-o com os teus amigos.</p>
+            <button
+              type="button"
+              className={styles['share-trigger']}
+              onClick={() => {
+                setShareStatus('');
+                setShowShareDialog(true);
+              }}
+              aria-haspopup="dialog"
+              aria-expanded={showShareDialog}
+            >
+              <Share2 size={18} />
+              Compartilhar jogo
+            </button>
+          </div>
           
           <div className={styles['info-section']}>
             <h2 className={styles['info-header']}>Informações</h2>
@@ -346,7 +410,7 @@ export default function Produto() {
                   </button>
                 ))}
               </div>
-              <div style={{ color: '#fff' }}>
+              <div style={{ color: 'var(--text-primary)' }}>
                 {avgRating.toFixed(1)} / 5 ({ratingCount} avaliações)
               </div>
             </div>
@@ -359,18 +423,18 @@ export default function Produto() {
                 value={newComment}
                 onChange={(e) => setNewComment(e.target.value)}
                 placeholder="Escreva um comentário..."
-                style={{ flex: 1, padding: '0.8rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(0,0,0,0.2)', color: '#fff' }}
+                style={{ flex: 1, padding: '0.8rem', borderRadius: '8px', border: '1px solid var(--line)', background: 'var(--surface-raised)', color: 'var(--text-primary)' }}
               />
               <button type="submit" style={{ padding: '0.8rem 1rem', borderRadius: '8px', background: '#6842ff', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600 }}>
                 Comentar
               </button>
             </form>
             <div style={{ display: 'grid', gap: '0.75rem' }}>
-              {comments.length === 0 && <div style={{ color: '#bbb' }}>Seja o primeiro a comentar.</div>}
+              {comments.length === 0 && <div style={{ color: 'var(--text-muted)' }}>Seja o primeiro a comentar.</div>}
               {comments.map(c => (
-                <div key={c.id} style={{ background: 'rgba(19,20,30,0.9)', borderRadius: '8px', padding: '0.75rem', border: '1px solid rgba(255,255,255,0.08)' }}>
-                  <div style={{ color: '#fff' }}>{c.text}</div>
-                  <div style={{ color: '#999', fontSize: '0.8rem', marginTop: '0.25rem' }}>
+                <div key={c.id} style={{ background: 'var(--surface-raised)', borderRadius: '8px', padding: '0.75rem', border: '1px solid var(--line)' }}>
+                  <div style={{ color: 'var(--text-primary)' }}>{c.text}</div>
+                  <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '0.25rem' }}>
                     {c.createdAt?.seconds ? new Date(c.createdAt.seconds * 1000).toLocaleString('pt-BR') : 'Agora'}
                   </div>
                 </div>
@@ -412,8 +476,90 @@ export default function Produto() {
               <Link to="/sobre" className={styles['footer-link']}>Sobre</Link>
             </div>
           </div>
-          <h3 className={styles.copyright}>© 2025 More Games. Todos direitos reservados.</h3>
+          <h3 className={styles.copyright}>© {new Date().getFullYear()} More Games. Todos direitos reservados.</h3>
         </div>
+
+        {showShareDialog && (
+          <div
+            className={styles['share-overlay']}
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setShowShareDialog(false);
+            }}
+          >
+            <section className={styles['share-dialog']} role="dialog" aria-modal="true" aria-labelledby="share-dialog-title">
+              <header className={styles['share-dialog-header']}>
+                <div>
+                  <span className={styles['share-kicker']}>MORE GAMES</span>
+                  <h2 id="share-dialog-title">Partilha a diversão</h2>
+                </div>
+                <button
+                  type="button"
+                  className={styles['share-close']}
+                  onClick={() => setShowShareDialog(false)}
+                  aria-label="Fechar partilha"
+                >
+                  <X size={20} />
+                </button>
+              </header>
+              <p className={styles['share-description']}>
+                Envia <strong>{produto.nome}</strong> a quem vai jogar contigo.
+              </p>
+              <div className={styles['share-game-preview']}>
+                <img
+                  src={produto.image || `${process.env.PUBLIC_URL}/imagefb.png`}
+                  alt={produto.nome}
+                  onError={(event) => {
+                    if (event.currentTarget.src.endsWith('/imagefb.png')) {
+                      event.currentTarget.hidden = true;
+                      return;
+                    }
+                    event.currentTarget.src = `${process.env.PUBLIC_URL}/imagefb.png`;
+                  }}
+                />
+                <div>
+                  <span>JOGO</span>
+                  <strong>{produto.nome}</strong>
+                </div>
+              </div>
+              <div className={styles['share-options']}>
+                <a
+                  className={`${styles['share-option']} ${styles['share-facebook']}`}
+                  href={facebookShareUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setShowShareDialog(false)}
+                >
+                  <span className={styles['share-facebook-icon']} aria-hidden="true">f</span>
+                  <span><strong>Facebook</strong><small>Partilhar com amigos</small></span>
+                </a>
+                <a
+                  className={`${styles['share-option']} ${styles['share-email']}`}
+                  href={emailShareUrl}
+                  onClick={() => setShowShareDialog(false)}
+                >
+                  <span className={styles['share-option-icon']}><Mail size={20} /></span>
+                  <span><strong>Email</strong><small>Enviar o link por email</small></span>
+                </a>
+                <button type="button" className={styles['share-option']} onClick={handleCopyShareLink}>
+                  <span className={styles['share-option-icon']}><Copy size={20} /></span>
+                  <span><strong>Copiar link</strong><small>Cole onde quiseres</small></span>
+                </button>
+                {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+                  <button type="button" className={styles['share-option']} onClick={handleNativeShare}>
+                    <span className={styles['share-option-icon']}><Share2 size={20} /></span>
+                    <span><strong>Mais opções</strong><small>Abrir menu de partilha</small></span>
+                  </button>
+                )}
+              </div>
+              {shareStatus && (
+                <p className={styles['share-status']} role="status">
+                  {shareStatus.startsWith('Link copiado') && <Check size={16} />}
+                  {shareStatus}
+                </p>
+              )}
+            </section>
+          </div>
+        )}
       </div>
     );
 }

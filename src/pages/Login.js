@@ -45,7 +45,7 @@ function Login() {
           min-height: 80vh;
         }
         .login-box {
-          background: rgba(19, 20, 30, 0.7);
+          background: var(--surface);
           padding: 2rem;
           border-radius: 1.25rem;
           backdrop-filter: blur(10px);
@@ -54,7 +54,7 @@ function Login() {
           max-width: 400px;
         }
         .login-title {
-          color: white;
+          color: var(--text-primary);
           text-align: center;
           font-family: 'Poppins', sans-serif;
           font-weight: 700;
@@ -71,12 +71,13 @@ function Login() {
           padding: 0.75rem;
           border: none;
           border-radius: 0.5rem;
-          background: rgba(255, 255, 255, 0.1);
-          color: white;
+          border: 1px solid var(--line);
+          background: var(--surface-raised);
+          color: var(--text-primary);
           font-family: 'Poppins', sans-serif;
         }
         .login-input::placeholder {
-          color: rgba(255, 255, 255, 0.5);
+          color: var(--text-muted);
         }
         .login-button {
           background: #6842ff;

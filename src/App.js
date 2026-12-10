@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import { Analytics } from '@vercel/analytics/react';
@@ -6,6 +6,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import './firebase';
 
 import './App.css';
+import './ui-refresh.css';
 import './index';
 
 // Layout
@@ -31,14 +32,24 @@ import Redeem from './pages/Redeem';
 
 function App() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('theme', theme);
+  }, [theme]);
 
   return (
     <Router>
       <TimeTracker />
       <ToastContainer position="top-right" autoClose={3000} theme="dark" />
       <Analytics />
-      <div className='Appitem'>
-      <Navbar setSearchQuery={setSearchQuery}/>
+      <div className='Appitem' data-theme={theme}>
+      <Navbar
+        setSearchQuery={setSearchQuery}
+        theme={theme}
+        onToggleTheme={() => setTheme((currentTheme) => currentTheme === 'light' ? 'dark' : 'light')}
+      />
       <Container>
         <Routes>
           <Route exact path='/' element={<Home searchQuery={searchQuery}/>}/>

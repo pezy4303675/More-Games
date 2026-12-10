@@ -2096,3 +2096,82 @@ outline: none;
   .listcategoria{
     list-style: circle;
   }
+
+@media (max-width: 768px) {
+  html,
+  body {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+
+  .Appitem {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .container {
+    box-sizing: border-box;
+    position: relative;
+    bottom: auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 16px 12px;
+    overflow: visible;
+  }
+
+  .games {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 0;
+  }
+
+  .gamesitem {
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    box-shadow: none;
+  }
+
+  .image-container {
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .ifofr {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 1rem;
+  }
+
+  img,
+  video,
+  iframe {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .games {
+    gap: 10px;
+  }
+
+  .container {
+    padding: 12px 10px;
+  }
+}

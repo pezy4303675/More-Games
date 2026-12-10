@@ -94,8 +94,8 @@ function Apps() {
     loadApps();
   }, []);
 
-  if (loading) return <div style={{color: 'white', textAlign: 'center', marginTop: '20px'}}>Carregando apps...</div>;
-  if (error) return <div style={{color: 'white', textAlign: 'center', marginTop: '20px'}}>{error}</div>;
+  if (loading) return <div style={{ color: 'var(--text-primary)', textAlign: 'center', marginTop: '20px' }}>Carregando apps...</div>;
+  if (error) return <div style={{ color: 'var(--text-primary)', textAlign: 'center', marginTop: '20px' }}>{error}</div>;
 
   return (
     <div>
@@ -103,7 +103,7 @@ function Apps() {
         <h1 className={styles['game-title']}>Apps Recentes</h1>
         
         {appsList.length === 0 ? (
-             <p style={{color: 'white'}}>Nenhum app encontrado.</p>
+             <p style={{ color: 'var(--text-primary)' }}>Nenhum app encontrado.</p>
         ) : (
             <div className={styles['info-section']} style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>
             {appsList.map((app) => (

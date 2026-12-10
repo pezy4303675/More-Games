@@ -89,7 +89,7 @@ function AddRewardForm({ rewardToEdit, onFinish }) {
       <input type="number" value={requiredHours} onChange={(e) => setRequiredHours(e.target.value)} placeholder="Custo em Horas" required style={inputStyle} />
       <input type="number" value={availableCount} onChange={(e) => setAvailableCount(e.target.value)} placeholder="Estoque (Quantidade)" required style={inputStyle} />
       <div style={{ gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
-        <label style={{ fontSize: '0.8rem', color: '#aaa' }}>Data de Expiração (Opcional):</label>
+        <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Data de Expiração (Opcional):</label>
         <input type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} style={inputStyle} />
       </div>
       <input type="text" value={gameCode} onChange={(e) => setGameCode(e.target.value)} placeholder="Código do Jogo (O que o usuário vai copiar)" required style={{ ...inputStyle, gridColumn: '1 / -1' }} />
@@ -106,9 +106,9 @@ function AddRewardForm({ rewardToEdit, onFinish }) {
 const inputStyle = {
   padding: '0.8rem',
   borderRadius: '8px',
-  border: '1px solid rgba(255,255,255,0.1)',
-  background: 'rgba(0,0,0,0.2)',
-  color: 'white',
+  border: '1px solid var(--line)',
+  background: 'var(--surface)',
+  color: 'var(--text-primary)',
   outline: 'none'
 };
 

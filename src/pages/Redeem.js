@@ -85,8 +85,8 @@ function Redeem() {
             textAlign: 'center',
             borderRadius: '10px',
             border: '2px solid #6842ff',
-            background: 'rgba(0,0,0,0.1)',
-            color: 'white',
+            background: 'var(--surface)',
+            color: 'var(--text-primary)',
             textTransform: 'uppercase'
           }}
         />
@@ -98,7 +98,7 @@ function Redeem() {
             fontSize: '1.1rem',
             borderRadius: '10px',
             border: 'none',
-            background: loading || !code ? '#444' : '#6842ff',
+            background: loading || !code ? '#9aa2b2' : '#6842ff',
             color: 'white',
             cursor: loading || !code ? 'not-allowed' : 'pointer',
             fontWeight: 'bold'

@@ -62,7 +62,7 @@ function Rewards() {
     <div className={styles.rewardsContainer}>
       <h1 className={styles.title}>Página de Recompensas</h1>
       
-      <div style={{ background: 'rgba(255,255,255,0.1)', padding: '1rem', borderRadius: '10px', marginBottom: '2rem', textAlign: 'center' }}>
+      <div style={{ background: 'var(--surface-raised)', border: '1px solid var(--line)', padding: '1rem', borderRadius: '10px', marginBottom: '2rem', textAlign: 'center' }}>
         <p style={{ fontSize: '1.2rem', margin: 0 }}>Seu tempo acumulado: <strong>{userTime} minutos</strong> ({Math.floor(userTime / 60)}h {userTime % 60}m)</p>
       </div>
 
@@ -85,7 +85,7 @@ function Rewards() {
               COPIAR
             </button>
           </div>
-          <p style={{ marginTop: '1rem', fontSize: '0.9rem', color: '#aaa' }}>Resgate este código dentro do jogo!</p>
+          <p style={{ marginTop: '1rem', fontSize: '0.9rem', color: 'var(--text-muted)' }}>Resgate este código dentro do jogo!</p>
         </div>
       )}
       
@@ -121,12 +121,12 @@ function Rewards() {
                   onClick={() => handleRedeem(reward)} 
                   disabled={!canRedeem}
                   style={{
-                    background: canRedeem ? '#6842ff' : '#444',
+                    background: canRedeem ? '#6842ff' : 'var(--surface-raised)',
                     cursor: canRedeem ? 'pointer' : 'not-allowed',
                     padding: '0.8rem',
                     borderRadius: '8px',
-                    color: 'white',
-                    border: 'none',
+                    color: canRedeem ? 'white' : 'var(--text-muted)',
+                    border: canRedeem ? 'none' : '1px solid var(--line)',
                     width: '100%',
                     marginTop: '1rem'
                   }}

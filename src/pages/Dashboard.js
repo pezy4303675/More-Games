@@ -4,11 +4,21 @@ import { collection, getDocs, addDoc, doc, deleteDoc, updateDoc, query, orderBy 
 import { db } from '../firebase';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { Edit, Trash2, LogOut, Plus, Save, X, Heart, Eye } from 'lucide-react';
+import { BarChart3, Edit, Eye, Gift, Gamepad2, Heart, LogOut, Plus, Save, Smartphone, Ticket, Trash2, X } from 'lucide-react';
 
 import AddRewardForm from '../components/AddRewardForm';
 
 import RedeemCodeManager from '../components/RedeemCodeManager';
+
+const parseGameTags = (tags) => {
+  const values = Array.isArray(tags) ? tags : typeof tags === 'string' ? tags.split(',') : [];
+  return values.map(tag => typeof tag === 'string' ? tag.trim() : '').filter(Boolean);
+};
+
+const getGameTagsInputValue = (tags) => {
+  if (Array.isArray(tags)) return tags.filter(tag => typeof tag === 'string').join(', ');
+  return typeof tags === 'string' ? tags : '';
+};
 
 function Dashboard() {
   const [activeTab, setActiveTab] = useState('games');
@@ -125,18 +135,21 @@ function Dashboard() {
     e.preventDefault();
     try {
       if (editingGame) {
-          const gameRef = doc(db, 'games', editingGame.id);
-          const { id, ...gameData } = editingGame;
+          const normalizedGame = { ...editingGame, tags: parseGameTags(editingGame.tags) };
+          const gameRef = doc(db, 'games', normalizedGame.id);
+          const { id, ...gameData } = normalizedGame;
           await updateDoc(gameRef, gameData);
-          setGames(prev => prev.map(g => g.id === id ? editingGame : g));
+          setGames(prev => prev.map(g => g.id === id ? normalizedGame : g));
           setEditingGame(null);
           toast.success('Jogo atualizado com sucesso!');
       } else {
-          const docRef = await addDoc(collection(db, 'games'), {
+          const gameData = {
             ...newGame,
+            tags: parseGameTags(newGame.tags),
             createdAt: new Date()
-          });
-          setGames(prev => [...prev, { ...newGame, id: docRef.id }]);
+          };
+          const docRef = await addDoc(collection(db, 'games'), gameData);
+          setGames(prev => [...prev, { ...gameData, id: docRef.id }]);
           setNewGame({
             nome: '',
             image: '',
@@ -300,71 +313,57 @@ function Dashboard() {
   };
 
   return (
-    <div style={{ padding: '2rem', color: 'white', maxWidth: '1200px', margin: '0 auto', fontFamily: 'Inter, sans-serif' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3rem', background: 'rgba(255,255,255,0.05)', padding: '1.5rem', borderRadius: '15px', backdropFilter: 'blur(10px)' }}>
-        <h1 style={{ margin: 0, fontSize: '2rem', background: 'linear-gradient(90deg, #fff, #aaa)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Dashboard</h1>
-        <button 
-          onClick={handleLogout}
-          style={{ ...buttonStyle, background: '#ff4444', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
-        >
+    <div className="dashboard-page">
+      <header className="dashboard-header">
+        <div>
+          <span className="dashboard-kicker">MORE GAMES · ADMINISTRAÇÃO</span>
+          <h1>Dashboard</h1>
+          <p>Gere os conteúdos e acompanha o desempenho do portal.</p>
+        </div>
+        <button className="dashboard-logout" onClick={handleLogout}>
           <LogOut size={18} /> Sair
         </button>
-      </div>
+      </header>
 
-      <div style={{ marginBottom: '2rem', display: 'flex', gap: '1rem' }}>
+      <nav className="dashboard-tabs" aria-label="Secções do painel">
         <button 
           onClick={() => { setActiveTab('games'); setEditingGame(null); }}
-          style={{
-            ...tabButtonStyle,
-            background: activeTab === 'games' ? '#6842ff' : 'rgba(255,255,255,0.1)',
-            border: activeTab === 'games' ? '1px solid #8b6dff' : '1px solid transparent'
-          }}
+          className={`dashboard-tab${activeTab === 'games' ? ' is-active' : ''}`}
+          aria-pressed={activeTab === 'games'}
         >
-          Gerenciar Jogos
+          <Gamepad2 size={17} /> Gerenciar Jogos
         </button>
         <button 
           onClick={() => { setActiveTab('news'); setEditingNews(null); }}
-          style={{
-            ...tabButtonStyle,
-            background: activeTab === 'news' ? '#6842ff' : 'rgba(255,255,255,0.1)',
-            border: activeTab === 'news' ? '1px solid #8b6dff' : '1px solid transparent'
-          }}
+          className={`dashboard-tab${activeTab === 'news' ? ' is-active' : ''}`}
+          aria-pressed={activeTab === 'news'}
         >
-          Gerenciar Apps
+          <Smartphone size={17} /> Gerenciar Apps
         </button>
         <button 
           onClick={() => { setActiveTab('analytics'); }}
-          style={{
-            ...tabButtonStyle,
-            background: activeTab === 'analytics' ? '#6842ff' : 'rgba(255,255,255,0.1)',
-            border: activeTab === 'analytics' ? '1px solid #8b6dff' : '1px solid transparent'
-          }}
+          className={`dashboard-tab${activeTab === 'analytics' ? ' is-active' : ''}`}
+          aria-pressed={activeTab === 'analytics'}
         >
-          Análises
+          <BarChart3 size={17} /> Análises
         </button>
         <button 
           onClick={() => { setActiveTab('rewards'); }}
-          style={{
-            ...tabButtonStyle,
-            background: activeTab === 'rewards' ? '#6842ff' : 'rgba(255,255,255,0.1)',
-            border: activeTab === 'rewards' ? '1px solid #8b6dff' : '1px solid transparent'
-          }}
+          className={`dashboard-tab${activeTab === 'rewards' ? ' is-active' : ''}`}
+          aria-pressed={activeTab === 'rewards'}
         >
-          Gerenciar Recompensas
+          <Gift size={17} /> Gerenciar Recompensas
         </button>
         <button 
           onClick={() => { setActiveTab('redeemCodes'); }}
-          style={{
-            ...tabButtonStyle,
-            background: activeTab === 'redeemCodes' ? '#6842ff' : 'rgba(255,255,255,0.1)',
-            border: activeTab === 'redeemCodes' ? '1px solid #8b6dff' : '1px solid transparent'
-          }}
+          className={`dashboard-tab${activeTab === 'redeemCodes' ? ' is-active' : ''}`}
+          aria-pressed={activeTab === 'redeemCodes'}
         >
-          Códigos de Resgate
+          <Ticket size={17} /> Códigos de Resgate
         </button>
-      </div>
+      </nav>
 
-      <div style={{ background: 'rgba(20, 20, 30, 0.6)', padding: '2rem', borderRadius: '15px', border: '1px solid rgba(255,255,255,0.05)' }}>
+      <section className="dashboard-content">
         {activeTab === 'games' ? (
           <div>
             <div style={{ marginBottom: '3rem' }}>
@@ -375,6 +374,14 @@ function Dashboard() {
                     <input name="nome" value={editingGame ? editingGame.nome : newGame.nome} onChange={handleGameInputChange} placeholder="Nome do Jogo" required style={inputStyle} />
                     <input name="image" value={editingGame ? editingGame.image : newGame.image} onChange={handleGameInputChange} placeholder="URL da Imagem" required style={inputStyle} />
                     <input name="author" value={editingGame ? editingGame.author : newGame.author} onChange={handleGameInputChange} placeholder="Autor/Créditos" style={inputStyle} />
+                    <input
+                      name="tags"
+                      value={getGameTagsInputValue(editingGame ? editingGame.tags : newGame.tags)}
+                      onChange={handleGameInputChange}
+                      placeholder="Tags (separadas por vírgula)"
+                      aria-label="Tags do jogo, separadas por vírgula"
+                      style={inputStyle}
+                    />
                     <input name="tecnologia" value={editingGame ? editingGame.tecnologia : newGame.tecnologia} onChange={handleGameInputChange} placeholder="Tecnologia" style={inputStyle} />
                     <input name="plataforma" value={editingGame ? editingGame.plataforma : newGame.plataforma} onChange={handleGameInputChange} placeholder="Plataforma" style={inputStyle} />
                     <input name="lancado" value={editingGame ? editingGame.lancado : newGame.lancado} onChange={handleGameInputChange} placeholder="Data de Lançamento" style={inputStyle} />
@@ -394,25 +401,33 @@ function Dashboard() {
                 </form>
             </div>
 
-            <h2 style={{ marginBottom: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem' }}>Jogos Cadastrados ({games.length})</h2>
+            <h2 style={{ marginBottom: '1.5rem', borderBottom: '1px solid var(--line)', paddingBottom: '0.5rem' }}>Jogos Cadastrados ({games.length})</h2>
             <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
-              {games.map(game => (
-                <div key={game.id} style={cardStyle}>
-                  <img src={game.image} alt={game.nome} style={{ width: '100%', height: '150px', objectFit: 'cover', borderRadius: '10px 10px 0 0' }} />
-                  <div style={{ padding: '1rem' }}>
-                    <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.2rem' }}>{game.nome}</h3>
-                    <p style={{ color: '#aaa', fontSize: '0.9rem', marginBottom: '1rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{game.descricao}</p>
-                    <div style={{ display: 'flex', gap: '0.5rem' }}>
-                        <button onClick={() => startEditGame(game)} style={{...actionButtonStyle, background: '#4CAF50'}}>
-                            <Edit size={16} /> Editar
-                        </button>
-                        <button onClick={() => handleGameDelete(game.id)} style={{...actionButtonStyle, background: '#ff4444'}}>
-                            <Trash2 size={16} /> Excluir
-                        </button>
+              {games.map(game => {
+                const tags = parseGameTags(game.tags);
+                return (
+                  <div key={game.id} style={cardStyle}>
+                    <img src={game.image} alt={game.nome} style={{ width: '100%', height: '150px', objectFit: 'cover', borderRadius: '10px 10px 0 0' }} />
+                    <div style={{ padding: '1rem' }}>
+                      <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.2rem' }}>{game.nome}</h3>
+                      <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '1rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{game.descricao}</p>
+                      {tags.length > 0 && (
+                        <div className="dashboard-game-tags" aria-label={`Tags de ${game.nome}`}>
+                          {tags.map((tag, index) => <span key={`${tag}-${index}`}>{tag}</span>)}
+                        </div>
+                      )}
+                      <div style={{ display: 'flex', gap: '0.5rem' }}>
+                          <button onClick={() => startEditGame(game)} style={{...actionButtonStyle, background: '#4CAF50'}}>
+                              <Edit size={16} /> Editar
+                          </button>
+                          <button onClick={() => handleGameDelete(game.id)} style={{...actionButtonStyle, background: '#ff4444'}}>
+                              <Trash2 size={16} /> Excluir
+                          </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         ) : activeTab === 'news' ? (
@@ -441,7 +456,7 @@ function Dashboard() {
                 </form>
             </div>
 
-            <h2 style={{ marginBottom: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem' }}>Apps Cadastrados ({newsList.length})</h2>
+            <h2 style={{ marginBottom: '1.5rem', borderBottom: '1px solid var(--line)', paddingBottom: '0.5rem' }}>Apps Cadastrados ({newsList.length})</h2>
             <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
               {newsList.map(news => {
                 const displayImage = news.imagem || (news.slideImages && news.slideImages.length > 0 ? news.slideImages[0] : null);
@@ -450,7 +465,7 @@ function Dashboard() {
                   {displayImage && <img src={displayImage} alt={news.titulo} style={{ width: '100%', height: '150px', objectFit: 'cover', borderRadius: '10px 10px 0 0' }} />}
                   <div style={{ padding: '1rem' }}>
                     <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.2rem' }}>{news.titulo}</h3>
-                    <div style={{ fontSize: '0.8rem', color: '#ccc', marginBottom: '1rem' }}>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
                         {news.createdAt?.seconds ? new Date(news.createdAt.seconds * 1000).toLocaleDateString() : 'Data N/A'}
                     </div>
                      <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -468,43 +483,49 @@ function Dashboard() {
             </div>
           </div>
         ) : activeTab === 'analytics' ? (
-          <div>
-            <h2 style={{ marginBottom: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem' }}>Painel de Análises</h2>
-            <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', marginBottom: '2rem' }}>
-              <div style={{ ...cardStyle, padding: '1rem', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="analytics-panel">
+            <div className="analytics-heading">
+              <div>
+                <span className="dashboard-kicker">DESEMPENHO</span>
+                <h2>Painel de análises</h2>
+                <p>Resumo do envolvimento com os jogos publicados.</p>
+              </div>
+            </div>
+            <div className="analytics-summary">
+              <div className="analytics-metric-card">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                   <Eye size={20} />
                   <div>
-                    <div style={{ fontSize: '0.8rem', color: '#bbb' }}>Visualizações</div>
-                    <div style={{ fontSize: '1.4rem', fontWeight: 700 }}>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Visualizações</div>
+                    <div className="analytics-metric-value">
                       {analyticsGames.reduce((sum, g) => sum + (typeof g.views === 'number' ? g.views : 0), 0)}
                     </div>
                   </div>
                 </div>
               </div>
-              <div style={{ ...cardStyle, padding: '1rem', alignItems: 'center', justifyContent: 'center' }}>
+              <div className="analytics-metric-card">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                   <Heart size={20} />
                   <div>
-                    <div style={{ fontSize: '0.8rem', color: '#bbb' }}>Curtidas</div>
-                    <div style={{ fontSize: '1.4rem', fontWeight: 700 }}>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Curtidas</div>
+                    <div className="analytics-metric-value">
                       {analyticsGames.reduce((sum, g) => sum + (typeof g.likes === 'number' ? g.likes : 0), 0)}
                     </div>
                   </div>
                 </div>
               </div>
-              <div style={{ ...cardStyle, padding: '1rem', alignItems: 'center', justifyContent: 'center' }}>
+              <div className="analytics-metric-card">
                 <div>
-                  <div style={{ fontSize: '0.8rem', color: '#bbb' }}>Jogos</div>
-                  <div style={{ fontSize: '1.4rem', fontWeight: 700 }}>{analyticsGames.length}</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Jogos</div>
+                  <div className="analytics-metric-value">{analyticsGames.length}</div>
                 </div>
               </div>
             </div>
 
-            <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
-              <div style={{ ...cardStyle }}>
-                <div style={{ padding: '1rem', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                  Top por Visualizações
+            <div className="analytics-rankings">
+              <div className="analytics-rank-card">
+                <div className="analytics-rank-heading">
+                  <Eye size={18} /> Mais vistos
                 </div>
                 <div style={{ padding: '0.5rem 1rem' }}>
                   {analyticsGames
@@ -521,9 +542,9 @@ function Dashboard() {
                     ))}
                 </div>
               </div>
-              <div style={{ ...cardStyle }}>
-                <div style={{ padding: '1rem', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                  Top por Curtidas
+              <div className="analytics-rank-card">
+                <div className="analytics-rank-heading">
+                  <Heart size={18} /> Mais curtidos
                 </div>
                 <div style={{ padding: '0.5rem 1rem' }}>
                   {analyticsGames
@@ -548,15 +569,15 @@ function Dashboard() {
               <AddRewardForm rewardToEdit={editingReward} onFinish={onRewardFinish} />
             </div>
 
-            <h2 style={{ marginBottom: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem' }}>Recompensas Cadastradas ({rewards.length})</h2>
+            <h2 style={{ marginBottom: '1.5rem', borderBottom: '1px solid var(--line)', paddingBottom: '0.5rem' }}>Recompensas Cadastradas ({rewards.length})</h2>
             <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
               {rewards.map(reward => (
                 <div key={reward.id} style={cardStyle}>
                   <img src={reward.image} alt={reward.title} style={{ width: '100%', height: '150px', objectFit: 'cover', borderRadius: '10px 10px 0 0' }} />
                   <div style={{ padding: '1rem' }}>
                     <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.2rem' }}>{reward.title}</h3>
-                    <p style={{ color: '#aaa', fontSize: '0.9rem', marginBottom: '0.5rem' }}>{reward.value}</p>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem', fontSize: '0.8rem', color: '#ccc' }}>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '0.5rem' }}>{reward.value}</p>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                       <span>Custo: {reward.requiredHours}h</span>
                       <span>Estoque: {reward.availableCount}</span>
                     </div>
@@ -575,11 +596,11 @@ function Dashboard() {
           </div>
         ) : activeTab === 'redeemCodes' ? (
           <div>
-            <h2 style={{ marginBottom: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem' }}>Gerenciar Códigos de Resgate</h2>
+            <h2 style={{ marginBottom: '1.5rem', borderBottom: '1px solid var(--line)', paddingBottom: '0.5rem' }}>Gerenciar Códigos de Resgate</h2>
             <RedeemCodeManager />
           </div>
         ) : null}
-      </div>
+      </section>
     </div>
   );
 }
@@ -587,9 +608,9 @@ function Dashboard() {
 const inputStyle = {
   padding: '1rem',
   borderRadius: '8px',
-  border: '1px solid rgba(255,255,255,0.1)',
-  background: 'rgba(0, 0, 0, 0.2)',
-  color: 'white',
+  border: '1px solid var(--line)',
+  background: 'var(--surface)',
+  color: 'var(--text-primary)',
   width: '100%',
   fontSize: '1rem',
   transition: 'border-color 0.3s',
@@ -607,20 +628,11 @@ const buttonStyle = {
   transition: 'transform 0.2s, background 0.2s'
 };
 
-const tabButtonStyle = {
-    padding: '1rem 2rem',
-    color: 'white',
-    borderRadius: '10px',
-    cursor: 'pointer',
-    fontWeight: 'bold',
-    transition: 'all 0.3s ease',
-    flex: 1
-};
-
 const cardStyle = {
-  background: 'rgba(255, 255, 255, 0.03)',
+  background: 'var(--surface)',
   borderRadius: '10px',
-  border: '1px solid rgba(255,255,255,0.05)',
+  border: '1px solid var(--line)',
+  boxShadow: '0 8px 24px rgba(46,58,91,0.08)',
   overflow: 'hidden',
   transition: 'transform 0.2s',
   display: 'flex',

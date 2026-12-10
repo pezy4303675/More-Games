@@ -49,9 +49,9 @@ function RedeemCodeManager() {
 
   return (
     <div style={{ display: 'grid', gap: '1.5rem' }}>
-      <div style={{ background: 'rgba(255,255,255,0.05)', padding: '1.5rem', borderRadius: '10px' }}>
+      <div style={{ background: 'var(--surface-raised)', border: '1px solid var(--line)', padding: '1.5rem', borderRadius: '10px' }}>
         <h2 style={{ marginBottom: '1rem', fontSize: '1.2rem' }}>Gerar Novo Código Promocional</h2>
-        <p style={{ fontSize: '0.9rem', color: '#aaa', marginBottom: '1rem' }}>Crie códigos que dão tempo de site para os usuários.</p>
+        <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>Crie códigos que dão tempo de site para os usuários.</p>
         <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
           <input 
             type="text" 
@@ -61,7 +61,7 @@ function RedeemCodeManager() {
             style={inputStyle}
           />
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
-            <label style={{ fontSize: '0.8rem', color: '#aaa' }}>Expiração (Opcional):</label>
+            <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Expiração (Opcional):</label>
             <input type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} style={inputStyle} />
           </div>
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-end' }}>
@@ -72,12 +72,12 @@ function RedeemCodeManager() {
         </div>
       </div>
 
-      <div style={{ background: 'rgba(255,255,255,0.05)', padding: '1.5rem', borderRadius: '10px' }}>
+      <div style={{ background: 'var(--surface-raised)', border: '1px solid var(--line)', padding: '1.5rem', borderRadius: '10px' }}>
         <h2 style={{ marginBottom: '1rem', fontSize: '1.2rem' }}>Códigos Ativos</h2>
         <div style={{ display: 'grid', gap: '0.5rem' }}>
-          {codes.filter(c => !c.used).length === 0 && <p style={{ color: '#666' }}>Nenhum código ativo encontrado.</p>}
+          {codes.filter(c => !c.used).length === 0 && <p style={{ color: 'var(--text-muted)' }}>Nenhum código ativo encontrado.</p>}
           {codes.filter(c => !c.used).map(c => (
-            <div key={c.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.2)', padding: '0.8rem', borderRadius: '5px' }}>
+            <div key={c.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--surface)', border: '1px solid var(--line)', padding: '0.8rem', borderRadius: '5px' }}>
               <div>
                 <span style={{ fontWeight: 'bold', color: '#6842ff', marginRight: '1rem' }}>{c.code}</span>
                 <span style={{ fontSize: '0.9rem' }}>{c.reward} horas</span>
@@ -99,9 +99,9 @@ function RedeemCodeManager() {
 const inputStyle = {
   padding: '0.8rem',
   borderRadius: '8px',
-  border: '1px solid rgba(255,255,255,0.1)',
-  background: 'rgba(0, 0, 0, 0.2)',
-  color: 'white',
+  border: '1px solid var(--line)',
+  background: 'var(--surface)',
+  color: 'var(--text-primary)',
   outline: 'none',
   fontSize: '0.9rem'
 };
