@@ -28,4 +28,5 @@ const googleAuthConfig = {
 
 const googleAuthApp = initializeApp(googleAuthConfig, 'google-auth');
 export const googleAuth = getAuth(googleAuthApp);
+export const progressDb = getFirestore(googleAuthApp);
 export default app;

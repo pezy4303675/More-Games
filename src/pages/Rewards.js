@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { collection, getDocs, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase';
+import { getOrCreatePlayerId, savePlayerProgress } from '../playerProgress';
 import styles from './Rewards.module.css';
 
 function Rewards() {
@@ -19,10 +20,15 @@ function Rewards() {
     fetchRewards();
 
     // Atualiza o tempo local a cada 30 segundos na tela
-    const interval = setInterval(() => {
+    const updateLocalTime = () => {
       setUserTime(parseInt(localStorage.getItem('timeOnSite') || '0', 10));
-    }, 30000);
-    return () => clearInterval(interval);
+    };
+    const interval = setInterval(updateLocalTime, 30000);
+    window.addEventListener('player-progress-updated', updateLocalTime);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('player-progress-updated', updateLocalTime);
+    };
   }, []);
 
   const handleRedeem = async (reward) => {
@@ -38,12 +44,19 @@ function Rewards() {
         const newLocalTime = userTime - requiredMinutes;
         localStorage.setItem('timeOnSite', newLocalTime);
         setUserTime(newLocalTime);
+        let syncWarning = '';
+        try {
+          await savePlayerProgress(getOrCreatePlayerId(), newLocalTime);
+        } catch (syncError) {
+          console.error('Erro ao guardar o saldo da conta:', syncError);
+          syncWarning = ' O saldo foi atualizado neste dispositivo, mas não sincronizou com a conta.';
+        }
         
         const localRedeemed = JSON.parse(localStorage.getItem('redeemedRewards') || '[]');
         localStorage.setItem('redeemedRewards', JSON.stringify([...localRedeemed, { rewardId: reward.id, code: reward.gameCode, date: new Date() }]));
 
         setLastRedeemedCode(reward.gameCode);
-        alert(`Sucesso! Seu código de resgate é: ${reward.gameCode}. Copie-o abaixo.`);
+        alert(`Sucesso! Seu código de resgate é: ${reward.gameCode}. Copie-o abaixo.${syncWarning}`);
       } catch (error) {
         console.error("Erro ao resgatar:", error);
         alert("Erro ao processar o resgate.");

@@ -6,6 +6,7 @@ import { onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from
 import { db, googleAuth } from "../firebase";
 import { doc, getDoc } from "firebase/firestore";
 import { toast } from "react-toastify";
+import { savePlayerProgress } from "../playerProgress";
 import favicon from '../imgs/ChatGPT_Image_9_04_2025__13_54_52-removebg-preview.png'
 import logo from '../imgs/logo.png'
 
@@ -31,7 +32,11 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
       if (newId) setPlayerId(newId);
     };
     window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
+    window.addEventListener('player-progress-updated', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('player-progress-updated', handleStorageChange);
+    };
   }, []);
 
   useEffect(() => onAuthStateChanged(googleAuth, (user) => {
@@ -88,12 +93,13 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
 
       if (userDoc.exists()) {
         const data = userDoc.data();
-        localStorage.setItem('playerId', data.playerId);
-        localStorage.setItem('timeOnSite', data.timeOnSite);
-        setPlayerId(data.playerId);
+        const recoveredPlayerId = data.playerId || recoverId.trim().toUpperCase();
+        const recoveredTime = Number(data.timeOnSite) || 0;
+        await savePlayerProgress(recoveredPlayerId, recoveredTime);
+        setPlayerId(recoveredPlayerId);
         setShowRecoverModal(false);
         setRecoverId("");
-        alert(`Conta recuperada com sucesso! Você tem ${Math.floor(data.timeOnSite / 60)}h ${data.timeOnSite % 60}min.`);
+        alert(`Conta recuperada com sucesso! Você tem ${Math.floor(recoveredTime / 60)}h ${recoveredTime % 60}min.`);
         window.location.reload(); // Recarrega para atualizar o contador global
       } else {
         setRecoverError("ID de Jogador não encontrado.");

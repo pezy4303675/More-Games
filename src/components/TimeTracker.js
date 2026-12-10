@@ -1,67 +1,102 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { db } from '../firebase';
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { onAuthStateChanged } from 'firebase/auth';
+import { toast } from 'react-toastify';
+import { googleAuth } from '../firebase';
+import { getOrCreatePlayerId, loadPlayerProgress, savePlayerProgress } from '../playerProgress';
 
 function TimeTracker() {
   const [showAfkCheck, setShowAfkCheck] = useState(false);
   const [afkTimer, setAfkTimer] = useState(null);
+  const [googleUser, setGoogleUser] = useState(null);
+  const [accountReady, setAccountReady] = useState(false);
+  const syncErrorShown = useRef(false);
 
   useEffect(() => {
-    // 1. Gerar ou recuperar Player ID
-    let playerId = localStorage.getItem('playerId');
-    if (!playerId) {
-      playerId = 'MORE-' + Math.random().toString(36).substring(2, 9).toUpperCase();
-      localStorage.setItem('playerId', playerId);
-    }
+    return onAuthStateChanged(googleAuth, (user) => {
+      setGoogleUser(user);
+      setAccountReady(false);
+    }, (error) => {
+      console.error("Erro ao verificar a conta do jogador:", error);
+      toast.error("Não foi possível verificar a conta Google.");
+      setAccountReady(true);
+    });
+  }, []);
 
-    // 2. Função para salvar tempo com Anti-AFK
-    const saveTime = async () => {
-      // Verifica se a aba está visível (Evita farmar com aba em segundo plano)
-      if (document.hidden) return;
+  useEffect(() => {
+    let cancelled = false;
 
-      const localMinutes = parseInt(localStorage.getItem('timeOnSite') || '0', 10);
-      const newMinutes = localMinutes + 1;
-      
-      // Atualiza localmente
-      localStorage.setItem('timeOnSite', newMinutes);
-
-      // Sincroniza com Firestore usando o Player ID
+    const initializeProgress = async () => {
       try {
-        const userRef = doc(db, 'playerAccounts', playerId);
-        const userDoc = await getDoc(userRef);
-        
-        if (userDoc.exists()) {
-          await updateDoc(userRef, { 
-            timeOnSite: newMinutes,
-            lastActive: new Date()
-          });
+        if (googleUser) {
+          await loadPlayerProgress(googleUser);
         } else {
-          await setDoc(userRef, { 
-            playerId: playerId,
-            timeOnSite: newMinutes,
-            createdAt: new Date(),
-            lastActive: new Date()
-          });
+          getOrCreatePlayerId();
         }
       } catch (error) {
-        console.error("Erro ao sincronizar tempo:", error);
-      }
-
-      // 3. Sistema de Teste de Atividade (A cada 20 minutos de jogo real)
-      if (newMinutes % 20 === 0) {
-        setShowAfkCheck(true);
-        // Se não clicar em 1 minuto, o tempo para (o intervalo continua, mas o if(showAfkCheck) bloqueia)
+        console.error("Erro ao carregar progresso da conta:", error);
+        if (googleUser) {
+          toast.error("Não foi possível carregar o progresso da conta. Verifica a configuração do Firestore.");
+          syncErrorShown.current = true;
+        }
+        getOrCreatePlayerId();
+      } finally {
+        if (!cancelled) setAccountReady(true);
       }
     };
 
-    const interval = setInterval(() => {
-      if (!showAfkCheck) {
-        saveTime();
+    initializeProgress();
+    return () => {
+      cancelled = true;
+    };
+  }, [googleUser]);
+
+  useEffect(() => {
+    if (!accountReady) return undefined;
+
+    const saveTime = async () => {
+      if (document.hidden) return;
+
+      const playerId = getOrCreatePlayerId();
+      const localMinutes = parseInt(localStorage.getItem('timeOnSite') || '0', 10);
+      const newMinutes = localMinutes + 1;
+
+      try {
+        await savePlayerProgress(playerId, newMinutes);
+
+        if (!googleUser) {
+          const userRef = doc(db, 'playerAccounts', playerId);
+          const userDoc = await getDoc(userRef);
+          if (userDoc.exists()) {
+            await updateDoc(userRef, { timeOnSite: newMinutes, lastActive: new Date() });
+          } else {
+            await setDoc(userRef, {
+              playerId,
+              timeOnSite: newMinutes,
+              createdAt: new Date(),
+              lastActive: new Date()
+            });
+          }
+        }
+        syncErrorShown.current = false;
+      } catch (error) {
+        console.error("Erro ao sincronizar tempo:", error);
+        if (!syncErrorShown.current) {
+          toast.error("Não foi possível guardar o progresso na nuvem. O tempo continua guardado neste dispositivo.");
+          syncErrorShown.current = true;
+        }
       }
-    }, 60000); // 1 minuto
+
+      if (newMinutes % 20 === 0) setShowAfkCheck(true);
+    };
+
+    const interval = setInterval(() => {
+      if (!showAfkCheck) saveTime();
+    }, 60000);
 
     return () => clearInterval(interval);
-  }, [showAfkCheck]);
+  }, [accountReady, googleUser, showAfkCheck]);
 
   const handleStillHere = () => {
     setShowAfkCheck(false);

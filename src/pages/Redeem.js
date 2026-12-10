@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { collection, query, where, getDocs, updateDoc, doc, setDoc } from 'firebase/firestore';
-import { auth, db } from '../firebase';
+import { collection, query, where, getDocs, updateDoc, doc } from 'firebase/firestore';
+import { db } from '../firebase';
+import { getOrCreatePlayerId, savePlayerProgress } from '../playerProgress';
 
 function Redeem() {
   const [code, setCode] = useState('');
@@ -45,6 +46,7 @@ function Redeem() {
       // Se a recompensa for um número, tratamos como HORAS
       const rewardValue = parseFloat(codeData.reward);
       const isTimeReward = !isNaN(rewardValue);
+      let progressSyncFailed = false;
 
       if (isTimeReward) {
         const rewardMinutes = rewardValue * 60;
@@ -52,13 +54,23 @@ function Redeem() {
         const newLocalTime = currentLocalTime + rewardMinutes;
         
         localStorage.setItem('timeOnSite', newLocalTime);
-        setMessage(`Sucesso! Você ganhou ${rewardValue} horas de tempo no site.`);
+        try {
+          await savePlayerProgress(getOrCreatePlayerId(), newLocalTime);
+        } catch (syncError) {
+          console.error('Erro ao sincronizar o tempo resgatado:', syncError);
+          progressSyncFailed = true;
+        }
       } else {
         setMessage(`Sucesso! Você resgatou: ${codeData.reward}`);
       }
 
       await updateDoc(doc(db, 'redeemCodes', codeDoc.id), { used: true, usedAt: new Date() });
 
+      if (isTimeReward) {
+        setMessage(progressSyncFailed
+          ? `Código resgatado. Você ganhou ${rewardValue} horas neste dispositivo, mas não foi possível sincronizar com a conta.`
+          : `Sucesso! Você ganhou ${rewardValue} horas de tempo no site.`);
+      }
       setCode('');
     } catch (error) {
       console.error("Erro ao resgatar:", error);
