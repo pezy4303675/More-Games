@@ -356,7 +356,7 @@ export default function Produto() {
             <h2 className={styles['info-header']}>Informações</h2>
             <div className={styles['info-item']}>
               <span className={styles['info-label']}>Créditos:</span>
-              <span className={styles['info-value']}>{produto.creditos}</span>
+              <span className={styles['info-value']}>{produto.creditos || produto.author}</span>
             </div>
             
             <div className={styles['info-item']}>

@@ -373,7 +373,7 @@ function Dashboard() {
                 <form onSubmit={handleGameSubmit} style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))' }}>
                     <input name="nome" value={editingGame ? editingGame.nome : newGame.nome} onChange={handleGameInputChange} placeholder="Nome do Jogo" required style={inputStyle} />
                     <input name="image" value={editingGame ? editingGame.image : newGame.image} onChange={handleGameInputChange} placeholder="URL da Imagem" required style={inputStyle} />
-                    <input name="author" value={editingGame ? editingGame.author : newGame.author} onChange={handleGameInputChange} placeholder="Autor/Créditos" style={inputStyle} />
+                    <input name="creditos" value={editingGame ? (editingGame.creditos || editingGame.author || '') : newGame.creditos} onChange={handleGameInputChange} placeholder="Autor/Créditos" style={inputStyle} />
                     <input
                       name="tags"
                       value={getGameTagsInputValue(editingGame ? editingGame.tags : newGame.tags)}
