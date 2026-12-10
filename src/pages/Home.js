@@ -4,7 +4,39 @@ import { Heart, Eye } from "lucide-react";
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
 import styles from './Produto.module.css';
-import Anuncio from "./Anuncio";
+
+function HomeAd() {
+  const adContainerRef = React.useRef(null);
+
+  useEffect(() => {
+    const adContainer = adContainerRef.current;
+    if (!adContainer) return;
+
+    window.atOptions = {
+      key: '0a5847499a79d7c114e2ef48c5673edf',
+      format: 'iframe',
+      height: 250,
+      width: 300,
+      params: {}
+    };
+
+    const script = document.createElement('script');
+    script.setAttribute('data-cfasync', 'false');
+    script.src = 'https://bauval.org/22/0a5847499a79d7c114e2ef48c5673edf';
+    adContainer.appendChild(script);
+
+    return () => {
+      script.remove();
+    };
+  }, []);
+
+  return (
+    <aside className={styles['game-ad-section']} style={{ gridColumn: '1 / -1' }} aria-label="Publicidade">
+      <span className={styles['game-ad-label']}>Publicidade</span>
+      <div className={styles['game-ad']} ref={adContainerRef} />
+    </aside>
+  );
+}
 
 function Home({ searchQuery }) {
   const [produtos, setProdutos] = useState([]);
@@ -59,39 +91,37 @@ function Home({ searchQuery }) {
       </div>
       <br/>
       <div className="games">
-        {filteredProducts.map((produto) => (
-          <div className="gamesitem" key={produto.id}>
-            <Link to={`/produto/${produto.id}`} className="product-container">
-              <div className="image-container">
-                <img
-                  src={produto.image}
-                  alt={produto.nome}
-                  className="produto-image"
-                  draggable="false"
-                />
-                <marquee id="namer" className="text-xl font-bold text-overlay">
-                  {produto.nome}
-                </marquee>
-              </div>
-            </Link>
-            <div style={{ display: 'flex', gap: '0.9rem', marginTop: '0.6rem', color: 'white', alignItems: 'center' }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(255,255,255,0.2)', padding: '8px 12px', borderRadius: '999px', border: '1px solid rgba(255,255,255,0.35)', boxShadow: '0 2px 6px rgba(0,0,0,0.3)' }}>
-                <Eye size={18} /> <span style={{ fontSize: '1rem', fontWeight: 600 }}>{typeof produto.views === 'number' ? produto.views : 0}</span>
-              </div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(255,255,255,0.2)', padding: '8px 12px', borderRadius: '999px', border: '1px solid rgba(255,255,255,0.35)', boxShadow: '0 2px 6px rgba(0,0,0,0.3)' }}>
-                <Heart size={18} /> <span style={{ fontSize: '1rem', fontWeight: 600 }}>{typeof produto.likes === 'number' ? produto.likes : 0}</span>
+        {filteredProducts.map((produto, index) => (
+          <React.Fragment key={produto.id}>
+            <div className="gamesitem">
+              <Link to={`/produto/${produto.id}`} className="product-container">
+                <div className="image-container">
+                  <img
+                    src={produto.image}
+                    alt={produto.nome}
+                    className="produto-image"
+                    draggable="false"
+                  />
+                  <marquee id="namer" className="text-xl font-bold text-overlay">
+                    {produto.nome}
+                  </marquee>
+                </div>
+              </Link>
+              <div style={{ display: 'flex', gap: '0.9rem', marginTop: '0.6rem', color: 'white', alignItems: 'center' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(255,255,255,0.2)', padding: '8px 12px', borderRadius: '999px', border: '1px solid rgba(255,255,255,0.35)', boxShadow: '0 2px 6px rgba(0,0,0,0.3)' }}>
+                  <Eye size={18} /> <span style={{ fontSize: '1rem', fontWeight: 600 }}>{typeof produto.views === 'number' ? produto.views : 0}</span>
+                </div>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(255,255,255,0.2)', padding: '8px 12px', borderRadius: '999px', border: '1px solid rgba(255,255,255,0.35)', boxShadow: '0 2px 6px rgba(0,0,0,0.3)' }}>
+                  <Heart size={18} /> <span style={{ fontSize: '1rem', fontWeight: 600 }}>{typeof produto.likes === 'number' ? produto.likes : 0}</span>
+                </div>
               </div>
             </div>
-          </div>
+            {(index + 1) % 6 === 0 && index < filteredProducts.length - 1 && (
+              <HomeAd key={`home-ad-${produto.id}`} />
+            )}
+          </React.Fragment>
         ))}
       </div>
-
-      <div id="container-a96b05239a81b8fdd6c3c31c19786788"></div>
-<script src="anuncio.js"></script>
-
-
-    
-      
 
     </div>
   );
