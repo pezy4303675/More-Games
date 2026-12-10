@@ -24,6 +24,8 @@ export default function Produto() {
     const adContainerRef = useRef(null);
 
     useEffect(() => {
+        if (loading || !produto) return;
+
         const adContainer = adContainerRef.current;
         if (!adContainer) return;
 
@@ -43,7 +45,7 @@ export default function Produto() {
         return () => {
             script.remove();
         };
-    }, [produto]);
+    }, [loading, produto]);
 
     useEffect(() => {
         const handleFsChange = () => {
