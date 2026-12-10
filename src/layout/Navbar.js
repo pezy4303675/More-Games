@@ -3,7 +3,7 @@ import { NavbarData } from "./NavbarData";
 import { Link, NavLink } from "react-router-dom";
 import { Gamepad2, Gift, Home, LogIn, Menu, Moon, RefreshCcw, Smartphone, Sun, Ticket, User, X } from "lucide-react";
 import { onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
-import { auth, db } from "../firebase";
+import { db, googleAuth } from "../firebase";
 import { doc, getDoc } from "firebase/firestore";
 import { toast } from "react-toastify";
 import favicon from '../imgs/ChatGPT_Image_9_04_2025__13_54_52-removebg-preview.png'
@@ -34,7 +34,7 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
     return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
-  useEffect(() => onAuthStateChanged(auth, (user) => {
+  useEffect(() => onAuthStateChanged(googleAuth, (user) => {
     setAuthUser(user);
     setAuthReady(true);
   }, (error) => {
@@ -46,7 +46,7 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
   const handleGoogleSignIn = async () => {
     setIsSigningIn(true);
     try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
+      await signInWithPopup(googleAuth, new GoogleAuthProvider());
       toast.success("Sessão iniciada no More Games. O login nos jogos é separado.");
     } catch (error) {
       console.error("Erro ao iniciar sessão Google:", error);
@@ -65,7 +65,7 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
 
   const handleGoogleSignOut = async () => {
     try {
-      await signOut(auth);
+      await signOut(googleAuth);
       toast.success("Sessão terminada.");
     } catch (error) {
       console.error("Erro ao terminar sessão Google:", error);
