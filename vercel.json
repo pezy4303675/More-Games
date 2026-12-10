@@ -1,0 +1,6 @@
+{
+  "framework": "create-react-app",
+  "buildCommand": "CI=false npm run build",
+  "installCommand": "npm install",
+  "outputDirectory": "build"
+}
