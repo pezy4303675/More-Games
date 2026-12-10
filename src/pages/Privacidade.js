@@ -10,9 +10,19 @@ function Privacidade() {
           <h2 className="tgh text-blue-400 mb-3">Coleta de Dados</h2>
           <p className="tjh">
             No <span className="text-white font-medium">More Games</span>, respeitamos sua privacidade como prioridade.
-            Não coletamos dados pessoais diretamente, mas utilizamos <span className="text-white font-medium">cookies</span> e
-            <span className="text-white font-medium"> dados anônimos</span> (como IP e tipo de navegador) para melhorar
-            sua experiência no site.
+            Se você entrar com Google, o Firebase recebe os dados básicos autorizados da sua conta, como nome, e-mail e foto.
+            Para guardar seu progresso, armazenamos seu ID de jogador, tempo acumulado e um histórico privado dos jogos abertos
+            e recompensas resgatadas. O site também usa armazenamento local no navegador para manter preferências e progresso
+            enquanto você joga.
+          </p>
+        </section>
+
+        <section className="transform hover:scale-[1.02] transition-all duration-300">
+          <h2 className="tgh text-blue-400 mb-3">Uso e armazenamento das informações</h2>
+          <p className="tjh">
+            Usamos essas informações para mostrar seu perfil e sincronizar seu progresso entre dispositivos.
+            O perfil e o histórico da conta não são exibidos a outros jogadores. A autenticação e os dados de progresso
+            são processados pelo Firebase/Google, conforme as políticas desses serviços.
           </p>
         </section>
 

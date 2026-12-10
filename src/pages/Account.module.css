@@ -1,0 +1,254 @@
+.page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+  color: var(--text-primary);
+}
+
+.heading {
+  margin-bottom: 1.5rem;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.heading h1,
+.emptyState h1 {
+  margin: 0.35rem 0 0;
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+}
+
+.profileCard,
+.timeCard,
+.historySection,
+.emptyState {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 8px 26px rgba(46, 58, 91, 0.08);
+}
+
+.profileCard {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.avatar,
+.avatarFallback {
+  width: 68px;
+  height: 68px;
+  flex: 0 0 68px;
+  border-radius: 50%;
+}
+
+.avatar {
+  object-fit: cover;
+}
+
+.avatarFallback {
+  display: grid;
+  place-items: center;
+  background: var(--surface-raised);
+  color: var(--accent);
+}
+
+.profileDetails {
+  min-width: 0;
+}
+
+.profileDetails h2,
+.profileDetails p {
+  margin: 0;
+}
+
+.profileDetails h2 {
+  font-size: 1.15rem;
+}
+
+.profileDetails p,
+.profileDetails span {
+  display: block;
+  margin-top: 0.25rem;
+  overflow-wrap: anywhere;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.timeCard {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 1rem;
+  padding: 1rem 1.25rem;
+  color: var(--accent);
+}
+
+.timeCard div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.timeCard span {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.timeCard strong {
+  color: var(--text-primary);
+  font-size: 1.1rem;
+}
+
+.historySection {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+}
+
+.historyHeading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--accent);
+}
+
+.historyHeading h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 1.1rem;
+}
+
+.historyHeading > span {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.historyList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historyItem {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-raised);
+}
+
+.historyEntry,
+.historyLink {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.historyLink:hover {
+  border-radius: 12px;
+  background: rgba(120, 81, 232, 0.08);
+}
+
+.historyIcon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(120, 81, 232, 0.12);
+  color: var(--accent);
+}
+
+.historyContent {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.historyContent strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.historyContent small,
+.historyItem time {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.historyItem time {
+  flex: 0 0 auto;
+}
+
+.message,
+.error {
+  margin: 1rem 0 0;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.error {
+  color: #d33;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.emptyState > svg {
+  color: var(--accent);
+}
+
+.emptyState p {
+  max-width: 34rem;
+  margin-bottom: 0;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 1.25rem 0.75rem 3rem;
+  }
+
+  .historySection {
+    padding: 1rem 0.75rem;
+  }
+
+  .historyHeading {
+    flex-wrap: wrap;
+  }
+
+  .historyHeading > span {
+    width: 100%;
+    margin-left: 1.8rem;
+  }
+
+  .historyEntry,
+  .historyLink {
+    flex-wrap: wrap;
+  }
+
+  .historyItem time {
+    width: 100%;
+    padding-left: 3.2rem;
+  }
+}

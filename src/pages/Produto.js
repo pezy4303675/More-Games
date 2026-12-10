@@ -1,10 +1,13 @@
 import { Link, useParams } from "react-router-dom";
 import { doc, getDoc, updateDoc, increment, collection, addDoc, getDocs, query, orderBy, serverTimestamp } from 'firebase/firestore';
-import { db } from '../firebase';
+import { onAuthStateChanged } from 'firebase/auth';
+import { db, googleAuth } from '../firebase';
 import { useState, useEffect, useRef } from 'react';
 import { Check, Copy, ExternalLink, Eye, Heart, Mail, Share2, X } from 'lucide-react';
+import { toast } from 'react-toastify';
 import logo from '../imgs/logo.png';
 import styles from './Produto.module.css';
+import { recordPlayerHistory } from '../playerProgress';
 
 export default function Produto() {
     const { id } = useParams();
@@ -22,8 +25,27 @@ export default function Produto() {
     const [newComment, setNewComment] = useState('');
     const [showShareDialog, setShowShareDialog] = useState(false);
     const [shareStatus, setShareStatus] = useState('');
+    const [googleUser, setGoogleUser] = useState(null);
     const frameContainerRef = useRef(null);
     const adContainerRef = useRef(null);
+
+    useEffect(() => onAuthStateChanged(googleAuth, setGoogleUser, (error) => {
+        console.error('Erro ao verificar a conta para o histórico:', error);
+    }), []);
+
+    useEffect(() => {
+        if (!produto || !googleUser) return;
+
+        recordPlayerHistory({
+            documentId: `game_${encodeURIComponent(String(produto.id))}`,
+            type: 'game',
+            referenceId: String(produto.id),
+            title: produto.nome
+        }).catch((error) => {
+            console.error('Erro ao guardar o jogo no histórico:', error);
+            toast.error('Não foi possível guardar este jogo no histórico.');
+        });
+    }, [googleUser, produto]);
 
     useEffect(() => {
         if (loading || !produto) return;

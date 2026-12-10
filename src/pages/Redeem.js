@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { collection, query, where, getDocs, updateDoc, doc } from 'firebase/firestore';
 import { db } from '../firebase';
-import { getOrCreatePlayerId, savePlayerProgress } from '../playerProgress';
+import { getOrCreatePlayerId, recordPlayerHistory, savePlayerProgress } from '../playerProgress';
 
 function Redeem() {
   const [code, setCode] = useState('');
@@ -47,6 +47,7 @@ function Redeem() {
       const rewardValue = parseFloat(codeData.reward);
       const isTimeReward = !isNaN(rewardValue);
       let progressSyncFailed = false;
+      let historySyncFailed = false;
 
       if (isTimeReward) {
         const rewardMinutes = rewardValue * 60;
@@ -66,10 +67,23 @@ function Redeem() {
 
       await updateDoc(doc(db, 'redeemCodes', codeDoc.id), { used: true, usedAt: new Date() });
 
+      try {
+        await recordPlayerHistory({
+          type: 'reward',
+          title: 'Código resgatado',
+          detail: isTimeReward ? `${rewardValue} horas adicionadas` : String(codeData.reward)
+        });
+      } catch (historyError) {
+        console.error('Erro ao guardar o código no histórico:', historyError);
+        historySyncFailed = true;
+      }
+
       if (isTimeReward) {
         setMessage(progressSyncFailed
           ? `Código resgatado. Você ganhou ${rewardValue} horas neste dispositivo, mas não foi possível sincronizar com a conta.`
-          : `Sucesso! Você ganhou ${rewardValue} horas de tempo no site.`);
+          : `Sucesso! Você ganhou ${rewardValue} horas de tempo no site.${historySyncFailed ? ' O histórico não sincronizou.' : ''}`);
+      } else if (historySyncFailed) {
+        setMessage(`Código resgatado: ${codeData.reward}. O histórico não sincronizou.`);
       }
       setCode('');
     } catch (error) {

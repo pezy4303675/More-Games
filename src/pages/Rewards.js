@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { collection, getDocs, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase';
-import { getOrCreatePlayerId, savePlayerProgress } from '../playerProgress';
+import { getOrCreatePlayerId, recordPlayerHistory, savePlayerProgress } from '../playerProgress';
 import styles from './Rewards.module.css';
 
 function Rewards() {
@@ -50,6 +50,17 @@ function Rewards() {
         } catch (syncError) {
           console.error('Erro ao guardar o saldo da conta:', syncError);
           syncWarning = ' O saldo foi atualizado neste dispositivo, mas não sincronizou com a conta.';
+        }
+
+        try {
+          await recordPlayerHistory({
+            type: 'reward',
+            title: reward.title,
+            detail: `Código: ${reward.gameCode}`
+          });
+        } catch (historyError) {
+          console.error('Erro ao guardar a recompensa no histórico:', historyError);
+          syncWarning += ' O histórico também não foi sincronizado.';
         }
         
         const localRedeemed = JSON.parse(localStorage.getItem('redeemedRewards') || '[]');

@@ -15,6 +15,7 @@ import Navbar from './layout/Navbar';
 
 // Pages
 import AppDetalhe from './pages/AppDetalhe';
+import Account from './pages/Account';
 import Apps from './pages/Apps';
 import Contacto from './pages/Contacto';
 import Dashboard from './pages/Dashboard';
@@ -65,6 +66,7 @@ function App() {
           <Route path="/sobre" element={<Sobre />} />
           <Route path="/rewards" element={<Rewards />} />
           <Route path="/redeem" element={<Redeem />} />
+          <Route path="/conta" element={<Account />} />
           <Route path="/dashboard" element={
             localStorage.getItem('isAuthenticated') ? 
             <Dashboard /> : 

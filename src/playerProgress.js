@@ -1,4 +1,4 @@
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { addDoc, collection, doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db, googleAuth, progressDb } from './firebase';
 
 const PLAYER_ID_KEY = 'playerId';
@@ -111,4 +111,20 @@ export async function savePlayerProgress(playerId, timeOnSite) {
     await writeAccountProgress(user.uid, playerId, timeOnSite, updatedAt);
   }
   window.dispatchEvent(new Event('player-progress-updated'));
+}
+
+export async function recordPlayerHistory(entry) {
+  const user = googleAuth.currentUser;
+  if (!user) return false;
+
+  const { documentId, ...historyEntry } = entry;
+  const historyCollection = collection(progressDb, 'playerProgress', user.uid, 'history');
+  const record = { ...historyEntry, createdAt: serverTimestamp() };
+
+  if (documentId) {
+    await setDoc(doc(historyCollection, documentId), record, { merge: true });
+  } else {
+    await addDoc(historyCollection, record);
+  }
+  return true;
 }

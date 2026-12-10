@@ -220,7 +220,8 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
           { label: "Jogos", to: "/jogos", icon: Gamepad2 },
           { label: "Apps", to: "/apps", icon: Smartphone },
           { label: "Recompensas", to: "/rewards", icon: Gift },
-          { label: "Resgatar código", to: "/redeem", icon: Ticket }
+          { label: "Resgatar código", to: "/redeem", icon: Ticket },
+          { label: "Meu perfil", to: "/conta", icon: User }
         ].map(({ label, to, icon: Icon }) => (
           <NavLink
             key={to}
