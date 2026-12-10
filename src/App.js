@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
+import { Analytics } from '@vercel/analytics/react';
 import 'react-toastify/dist/ReactToastify.css';
 import './firebase';
 
@@ -35,6 +36,7 @@ function App() {
     <Router>
       <TimeTracker />
       <ToastContainer position="top-right" autoClose={3000} theme="dark" />
+      <Analytics />
       <div className='Appitem'>
       <Navbar setSearchQuery={setSearchQuery}/>
       <Container>
