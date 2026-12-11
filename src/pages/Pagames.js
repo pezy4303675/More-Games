@@ -1,92 +1,144 @@
-import React, { useState, useEffect } from "react";
-import { jogosdown } from './jogosdown';
+import { useMemo, useState } from 'react';
+import { ArrowRight, Download, Gamepad2, Search, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import LinesEllipsis from 'react-lines-ellipsis';
-import styles from './Produto.module.css';
+import { jogosdown } from './jogosdown';
+import styles from './JogosCatalogo.module.css';
+
+function getCategory(game) {
+  const tags = Array.isArray(game.tags) ? game.tags.join(' ').toLocaleLowerCase() : '';
+  if (tags.includes('battle royale') || tags.includes('tiro')) return 'Ação';
+  if (tags.includes('constru') || tags.includes('minecraft') || tags.includes('sandbox')) return 'Construção';
+  if (tags.includes('sobreviv')) return 'Sobrevivência';
+  return 'Aventura';
+}
 
 function Pagames() {
-  const [jogosList, setJogosList] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [search, setSearch] = useState('');
+  const [selectedTag, setSelectedTag] = useState('Todos');
 
-  useEffect(() => {
-    const loadJogos = () => {
-      try {
-        if (!Array.isArray(jogosdown) || !jogosdown.every(jogo => 
-          jogo && 
-          typeof jogo === 'object' && 
-          'id' in jogo && 
-          'nome' in jogo && 
-          'image' in jogo && 
-          'date' in jogo && 
-          'author' in jogo && 
-          'description' in jogo
-        )) {
-          throw new Error('Formato dos jogos inválido');
-        }
-        setJogosList(jogosdown);
-        setLoading(false);
-      } catch (err) {
-        console.error('Erro ao carregar os jogos:', err);
-        setError('Erro ao carregar os jogos. Por favor, tente novamente mais tarde.');
-        setLoading(false);
-      }
-    };
-
-    loadJogos();
-  }, []);
-
-  if (loading) return <div>Carregando...</div>;
-  if (error) return <div>{error}</div>;
+  const categories = ['Todos', ...Array.from(new Set(jogosdown.map(getCategory)))];
+  const sortedGames = useMemo(
+    () => [...jogosdown].sort((first, second) => new Date(second.date) - new Date(first.date)),
+    []
+  );
+  const featuredGame = sortedGames[0];
+  const filteredGames = sortedGames.filter((game) => {
+    const query = search.trim().toLocaleLowerCase();
+    const matchesSearch = !query || [
+      game.nome,
+      game.author,
+      game.description,
+      ...(Array.isArray(game.tags) ? game.tags : [])
+    ].some((value) => String(value || '').toLocaleLowerCase().includes(query));
+    const matchesCategory = selectedTag === 'Todos' || getCategory(game) === selectedTag;
+    return matchesSearch && matchesCategory;
+  });
 
   return (
-    <div>
-      <div className="ifofr" id="popo">
-        <ul>
-          <li><p>Mais Jogos – Jogue grátis, sem login! Diversão instantânea com bolsas de jogos online direto no navegador. Sem downloads, sem cadastro. É só entrar e jogar!</p></li> 
-        </ul>
-      </div>
-      <script async="async" data-cfasync="false" src="//pl26352511.profitableratecpm.com/a96b05239a81b8fdd6c3c31c19786788/invoke.js"></script>
-      <div id="container-a96b05239a81b8fdd6c3c31c19786788"></div>
-      <br/>
-      <div className={styles['info-container']}>
-        <h1 className={styles['game-title']}>Jogos prontos para baixar!</h1>
-        <div className={styles['info-section']}>
-          {jogosList.map((jogo) => (
-            <div key={jogo.id} className={styles['info-item']}>
-              <Link to={`/jogos/${jogo.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-                <div className={styles['post-content']}>
-                  <img 
-                    src={jogo.image} 
-                    alt={jogo.nome} 
-                    className={styles['post-image']}
-                    loading="lazy"
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = 'https://via.placeholder.com/300x200?text=Imagem+não+disponível';
-                    }}
-                  />
-                  <div className={styles['post-details']}>
-                  <LinesEllipsis  maxLine = '1' ellipsis = '...' text={jogo.nome}  className={styles['info-header']} />
-                    <div className={styles['post-meta']}>
-                      <span className={styles['info-label']}>Autor:</span>
-                      <span className={styles['info-value']}>{jogo.author}</span>
-                    </div>
-                    <div className={styles['post-meta']}>
-                      <span className={styles['info-label']}>Data:</span>
-                      <span className={styles['info-value']}>
-                        {new Date(jogo.date).toLocaleDateString('pt-BR')}
-                      </span>
-                    </div>
-                    <LinesEllipsis  maxLine = '1' ellipsis = '...' text={jogo.description}  className={styles['post-description']} />
-                  </div>
-                </div>
-              </Link>
-            </div>
+    <main className={styles.page}>
+      {featuredGame && (
+        <section className={styles.featured} aria-labelledby="featured-game-heading">
+          <img src={featuredGame.image} alt="" className={styles.featuredImage} loading="lazy" />
+          <div className={styles.featuredShade} />
+          <div className={styles.featuredContent}>
+            <span className={styles.featuredLabel}><Sparkles size={14} /> DESTAQUE</span>
+            <h2 id="featured-game-heading">{featuredGame.nome}</h2>
+            <Link to={`/jogos/${featuredGame.id}`} className={styles.featuredLink}>
+              Ver jogo <ArrowRight size={17} />
+            </Link>
+          </div>
+        </section>
+      )}
+
+      <section className={styles.catalog} aria-labelledby="catalog-heading">
+        <div className={styles.catalogHeading}>
+          <div>
+            <h2 id="catalog-heading">Jogos recomendados</h2>
+          </div>
+          <span className={styles.resultCount}>
+            {filteredGames.length} {filteredGames.length === 1 ? 'resultado' : 'resultados'}
+          </span>
+        </div>
+
+        <div className={styles.toolbar}>
+          <label className={styles.search}>
+            <Search size={18} aria-hidden="true" />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Pesquisar jogos..."
+              aria-label="Pesquisar jogos para baixar"
+            />
+          </label>
+        </div>
+
+        <div className={styles.filters} aria-label="Filtrar jogos por categoria">
+          <button
+            type="button"
+            className={`${styles.filter} ${selectedTag === 'Todos' ? styles.activeFilter : ''}`}
+            onClick={() => setSelectedTag('Todos')}
+            aria-pressed={selectedTag === 'Todos'}
+          >
+            Todos
+          </button>
+          {categories.slice(1).map((category) => (
+            <button
+              type="button"
+              className={`${styles.filter} ${selectedTag === category ? styles.activeFilter : ''}`}
+              key={category}
+              onClick={() => setSelectedTag(category)}
+              aria-pressed={selectedTag === category}
+            >
+              {category}
+            </button>
           ))}
         </div>
-      </div>
-    </div>
+
+        {filteredGames.length > 0 ? (
+          <div className={styles.gameGrid}>
+            {filteredGames.map((game) => (
+              <article className={styles.gameCard} key={game.id}>
+                <Link to={`/jogos/${game.id}`} className={styles.gameIconLink} aria-label={`Ver ${game.nome}`}>
+                  <img src={game.image} alt="" className={styles.gameIcon} loading="lazy" />
+                </Link>
+                <div className={styles.gameInfo}>
+                  <Link to={`/jogos/${game.id}`} className={styles.gameTitle}>{game.nome}</Link>
+                  <span className={styles.gameAuthor}>{game.author}</span>
+                  <div className={styles.gameMeta}>
+                    <span className={styles.gameTag}>{getCategory(game)}</span>
+                    <span>{game.tamanho || 'Tamanho indisponível'}</span>
+                  </div>
+                </div>
+                {game.officialUrl ? (
+                  <a
+                    href={game.officialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.detailsLink}
+                  >
+                    <Download size={16} /> Instalar
+                  </a>
+                ) : (
+                  <Link to={`/jogos/${game.id}`} className={styles.detailsLink}>
+                    <Download size={16} /> Instalar
+                  </Link>
+                )}
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className={styles.emptyState}>
+            <Gamepad2 size={30} />
+            <h3>Nenhum jogo encontrado</h3>
+            <p>Experimenta outra pesquisa ou escolhe uma categoria diferente.</p>
+            <button type="button" className={styles.clearButton} onClick={() => { setSearch(''); setSelectedTag('Todos'); }}>
+              Limpar filtros
+            </button>
+          </div>
+        )}
+      </section>
+    </main>
   );
 }
 

@@ -123,7 +123,7 @@ function Leaderboard() {
                   {player.displayName || 'Jogador'}
                   {player.uid === user.uid && <small> Tu</small>}
                 </strong>
-                <small>{player.playerId}</small>
+                <small translate="no">{player.playerId}</small>
               </span>
               <strong className={styles.time}>{formatPlayTime(player.timeOnSite)}</strong>
             </li>

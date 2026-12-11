@@ -140,6 +140,7 @@ function FriendsPanel({ user, playerId: ownPlayerId }) {
         <div className={styles.formRow}>
           <input
             id="friend-player-id"
+            translate="no"
             value={friendPlayerId}
             onChange={(event) => setFriendPlayerId(event.target.value)}
             placeholder="Ex.: MORE-A1B2C3D"
@@ -165,7 +166,7 @@ function FriendsPanel({ user, playerId: ownPlayerId }) {
                 <div className={styles.identity}>
                   <span className={styles.avatarFallback}>M</span>
                   <span>
-                    <strong>{request.fromPlayerId}</strong>
+                    <strong translate="no">{request.fromPlayerId}</strong>
                     <small>Quer adicionar-te como amigo</small>
                   </span>
                 </div>
@@ -222,7 +223,7 @@ function FriendsPanel({ user, playerId: ownPlayerId }) {
                           : <span className={styles.avatarFallback}>M</span>}
                         <span>
                           <strong>{friend.displayName || 'Jogador'}</strong>
-                          <small>{friend.playerId}</small>
+                          <small translate="no">{friend.playerId}</small>
                         </span>
                       </div>
                       <div className={styles.actions}>
@@ -268,7 +269,7 @@ function FriendsPanel({ user, playerId: ownPlayerId }) {
                 <div className={styles.identity}>
                   <span className={styles.avatarFallback}>M</span>
                   <span>
-                    <strong>{blocked.playerId || 'Jogador'}</strong>
+                    <strong translate="no">{blocked.playerId || 'Jogador'}</strong>
                     <small>Não pode enviar-te pedidos</small>
                   </span>
                 </div>

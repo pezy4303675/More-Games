@@ -3,9 +3,9 @@
 export const jogosdown = [
     {
       id: 1,
-      nome: "Minecraft APK 1.21.72.01 Download Grátis 2025",
+      nome: "Minecraft",
       image: "https://img.apkvision.org/minecraft-play-with-friends/minecraft-play-with-friends-1.webp",
-      link: "https://download2439.mediafire.com/zcaz7txpigzgqh6oPc0NMp0bjWYUkuuf6o8JArAmkVfU09Gax6O6RvzoNwSD25jV2pSxdsZJw5ws3OXufnEDQ4KiKg8WIvxJf1XFR6UVDw0R3BgSZLoLAncCT9jjRNK7MsE1wr6nnHA8mKxRBcktwD78bZEtNdnLas80IbqtXhe7dn_Z/hckv5swfkzmmmi9/minecraft-1-21-71-modilimitado",
+      officialUrl: "https://play.google.com/store/apps/details?id=com.mojang.minecraftpe",
       date: "2025-04-17",
       author: "Mojang",
       tamanho: "Indefinido",
@@ -14,9 +14,9 @@ export const jogosdown = [
     },
     {
       id: 2,
-      nome: "Baixar Free Fire APK para Android",
+      nome: "Free Fire",
       image: "https://cdn6.aptoide.com/imgs/3/0/7/3074264799a7deda30772b4d473de9b7_fgraphic.jpg",
-      link: "https://d.apkpure.com/b/APK/com.dts.freefireth?version=latest",
+      officialUrl: "https://play.google.com/store/apps/details?id=com.dts.freefireth",
       date: "2025-04-18",
       author: "Garena Internacional I",
       tamanho: "458,6 MB",

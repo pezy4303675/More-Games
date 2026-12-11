@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Gamepad2, Gift, Home, Languages, LogIn, Menu, Moon, Smartphone, Sun, Ticket, Trophy, User, X } from "lucide-react";
+import { Gamepad2, Gift, Home, Languages, LogIn, Menu, Moon, Sun, Ticket, Trophy, User, X } from "lucide-react";
 import { onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
 import { googleAuth } from "../firebase";
 import { toast } from "react-toastify";
@@ -199,7 +199,7 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
           <div className="player-id-badge">
             <div className="id-info">
               <User size={14} />
-              <span className="id-text">{playerId || "..."}</span>
+              <span className="id-text" translate="no">{playerId || "..."}</span>
             </div>
           </div>
         </div>
@@ -218,7 +218,6 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
         {[
           { label: "Início", to: "/", icon: Home },
           { label: "Jogos", to: "/jogos", icon: Gamepad2 },
-          { label: "Apps", to: "/apps", icon: Smartphone },
           { label: "Recompensas", to: "/rewards", icon: Gift },
           { label: "Resgatar código", to: "/redeem", icon: Ticket },
           { label: "Meu perfil", to: "/conta", icon: User },

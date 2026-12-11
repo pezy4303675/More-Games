@@ -151,7 +151,9 @@ function Account() {
         <div className={styles.profileDetails}>
           <h2>{user.displayName || 'Jogador'}</h2>
           <p>{user.email}</p>
-          <span>ID de jogador: {progress?.playerId || localStorage.getItem('playerId') || 'A carregar...'}</span>
+          <span>
+            ID de jogador: <span translate="no">{progress?.playerId || localStorage.getItem('playerId') || 'A carregar...'}</span>
+          </span>
         </div>
       </section>
 

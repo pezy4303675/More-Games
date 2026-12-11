@@ -1,106 +1,139 @@
-import logo from '../imgs/logo.png';
-import { jogosdown } from './jogosdown';
-import styles from './Produto.module.css';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { ArrowLeft, Download, Monitor, ShieldCheck, Smartphone } from 'lucide-react';
+import { jogosdown } from './jogosdown';
+import styles from './JogosDetalhe.module.css';
 
 export default function Jogosdownload() {
   const { id } = useParams();
   const [jogos, setPost] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
   useEffect(() => {
-    try {
-      const foundJogos = jogosdown.find(p => p.id === parseInt(id));
-      if (foundJogos) {
-        setPost(foundJogos);
-      } else {
-        setError('Jogo não encontrado');
-      }
-    } catch (err) {
-      setError('Erro ao carregar o jogo');
-      console.error('Erro ao processar o jogo:', err);
-    } finally {
-      setLoading(false);
-    }
+    const foundJogos = jogosdown.find((game) => game.id === parseInt(id, 10));
+    setPost(foundJogos || null);
   }, [id]);
 
   useEffect(() => {
     if (jogos?.nome) document.title = `More Games | ${jogos.nome}`;
   }, [jogos?.nome]);
 
-  if (loading) return <div>Carregando...</div>;
-  if (error) return <div>{error}</div>;
-  if (!jogos) return <div>Jogo não encontrado</div>;
+  const relatedGames = useMemo(
+    () => jogosdown.filter((game) => game.id !== jogos?.id).slice(0, 6),
+    [jogos?.id]
+  );
+
+  if (!jogos) {
+    return (
+      <main className={styles.state}>
+        <h1>Jogo não encontrado</h1>
+        <Link to="/jogos">Voltar aos jogos</Link>
+      </main>
+    );
+  }
+
+  const officialUrl = jogos.officialUrl || jogos.link;
+  const tags = Array.isArray(jogos.tags) ? jogos.tags : [];
 
   return (
-    <div className={styles['produto-container']}>
-      <div className={styles['info-container']}>
-        <h1 className={styles['game-title']}>{jogos.nome}</h1>
-        
-        <div className={styles['info-section']}>
-          <div className={styles['info-item']}>
-            <img 
-              src={jogos.image} 
-              alt={jogos.nome} 
-              className={styles['post-image']}
-              style={{ width: '100%', height: 'auto', maxHeight: '400px' }}
-              loading="lazy"
-            />
-            <br/>
-            <div className={styles['info-item']}>
-              <span className={styles['info-label']}>Créditos:</span>
-              <span className={styles['info-value']}>{jogos.author}</span>
-            </div>
-            
-            <div className={styles['info-item']}>
-              <span className={styles['info-label']}>Data:</span>
-              <span className={styles['info-value']}>
-                {new Date(jogos.date).toLocaleDateString('pt-BR')}
-              </span>
-            </div>
+    <main className={styles.page}>
+      <Link to="/jogos" className={styles.backLink}><ArrowLeft size={17} /> Todos os jogos</Link>
 
-            <div className={styles['info-item']}>
-              <span className={styles['info-label']}>Tamanho:</span>
-              <span className={styles['info-value']}>{jogos.tamanho}</span>
-            </div>
+      <section
+        className={styles.hero}
+        style={{
+          backgroundImage: `linear-gradient(90deg, rgba(8,12,22,.98), rgba(8,12,22,.72) 58%, rgba(8,12,22,.35)), url("${jogos.image}")`
+        }}
+      >
+        <img src={jogos.image} alt="" className={styles.icon} />
+        <div className={styles.heroInfo}>
+          <h1>{jogos.nome}</h1>
+          <p className={styles.developer}>{jogos.author}</p>
+          <div className={styles.platformPills}>
+            <span><Smartphone size={14} /> Android</span>
+            <span><Monitor size={14} /> Disponível em dispositivos compatíveis</span>
+          </div>
+          {officialUrl && (
+            <a
+              href={officialUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.installButton}
+            >
+              <Download size={18} /> Acessar página oficial
+            </a>
+          )}
+        </div>
+      </section>
 
-            <div className={styles['info-item']}>
-              <span className={styles['info-label']}>Descrição:</span>
-              <span className={styles['info-value']}>{jogos.description}</span>
-            </div>
+      <section className={styles.stats} aria-label="Informações do jogo">
+        <div>
+          <strong>{jogos.author}</strong>
+          <span>Desenvolvedor</span>
+        </div>
+        <div>
+          <strong>{jogos.tamanho || 'Varia'}</strong>
+          <span>Tamanho</span>
+        </div>
+        <div>
+          <strong>Android</strong>
+          <span>Plataforma</span>
+        </div>
+      </section>
 
+      {jogos.image && (
+        <section className={styles.media} aria-label="Imagem do jogo">
+          <img src={jogos.image} alt={`Prévia de ${jogos.nome}`} />
+        </section>
+      )}
 
-            <div className={styles['info-item']}>
-              <span className={styles['info-label']}>Tags:</span>
-              <div className={styles['tag-container']}>
-                {jogos.tags.map((tag, index) => (
-                  <span key={index} className={styles.tag}>{tag}</span>
-                ))}
+      <section className={styles.contentGrid}>
+        <div className={styles.mainColumn}>
+          <section className={styles.section}>
+            <h2>Sobre este jogo</h2>
+            <p className={styles.description}>{jogos.description}</p>
+            {tags.length > 0 && (
+              <div className={styles.tags}>
+                {tags.slice(0, 12).map((tag) => <span key={tag}>{tag}</span>)}
               </div>
+            )}
+          </section>
+
+          <section className={styles.section}>
+            <h2>Segurança</h2>
+            <div className={styles.safety}>
+              <ShieldCheck size={22} />
+              <p>
+                Você será direcionado ao site oficial do desenvolvedor ou da loja para continuar o download.
+              </p>
             </div>
+          </section>
+        </div>
 
-            <div className={styles['info-item']}>
-              <span className={styles['info-label']}>Baixar:</span>
-              <button className={styles['dsdadada']}><a href={jogos.link} download>Download</a></button>
+        {relatedGames.length > 0 && (
+          <aside className={styles.sideColumn}>
+            <h2>Jogos semelhantes</h2>
+            <div className={styles.relatedList}>
+              {relatedGames.map((game) => (
+                <Link to={`/jogos/${game.id}`} className={styles.relatedGame} key={game.id}>
+                  <img src={game.image} alt="" />
+                  <span>
+                    <strong>{game.nome}</strong>
+                    <small>{game.author}</small>
+                  </span>
+                </Link>
+              ))}
             </div>
+          </aside>
+        )}
+      </section>
 
-          </div>
+      {officialUrl && (
+        <div className={styles.mobileInstall}>
+          <a href={officialUrl} target="_blank" rel="noopener noreferrer">
+            <Download size={18} /> Acessar página oficial
+          </a>
         </div>
-      </div>
-
-      <div className={styles.footer}>
-        <div className={styles['footer-content']}>
-          <img width="150" src={logo} alt="More Games Logo" draggable="false" />
-          <div className={styles['footer-links']}>
-            <Link to="/privacidade" className={styles['footer-link']}>Política de privacidade</Link>
-            <Link to="/contacto" className={styles['footer-link']}>Contato</Link>
-            <Link to="/sobre" className={styles['footer-link']}>Sobre</Link>
-          </div>
-        </div>
-        <h3 className={styles.copyright}>© {new Date().getFullYear()} More Games. Todos direitos reservados.</h3>
-      </div>
-    </div>
+      )}
+    </main>
   );
 }
