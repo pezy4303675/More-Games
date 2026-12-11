@@ -173,7 +173,7 @@ body {
   position: fixed;
   top: 104px;
   bottom: 0;
-  left: 0;
+  left: max(12px, calc((100vw - 1300px) / 2));
   z-index: 999;
   display: flex;
   width: 62px;
@@ -263,16 +263,6 @@ body {
 
 .Appitem .navbar .search-input::placeholder {
   color: #77819a;
-}
-
-.Appitem .navbar .nav-link {
-  color: #616d85;
-}
-
-.Appitem .navbar .nav-link:hover,
-.Appitem .navbar .nav-link.active {
-  color: #6740d6;
-  background: rgba(120, 81, 232, 0.1);
 }
 
 .Appitem .navbar .player-id-badge {
@@ -1159,15 +1149,12 @@ body {
 
 #root .Appitem[data-theme="dark"] .game-sidebar-heading,
 #root .Appitem[data-theme="dark"] .game-sidebar-link,
-#root .Appitem[data-theme="dark"] .game-sidebar-link span,
-#root .Appitem[data-theme="dark"] .nav-link {
+#root .Appitem[data-theme="dark"] .game-sidebar-link span {
   color: var(--text-muted);
 }
 
 #root .Appitem[data-theme="dark"] .game-sidebar-link:hover,
-#root .Appitem[data-theme="dark"] .game-sidebar-link.active,
-#root .Appitem[data-theme="dark"] .nav-link:hover,
-#root .Appitem[data-theme="dark"] .nav-link.active {
+#root .Appitem[data-theme="dark"] .game-sidebar-link.active {
   background: rgba(154, 122, 255, 0.18);
   color: var(--accent-bright);
 }
@@ -1315,6 +1302,7 @@ select:focus-visible {
 
   .game-sidebar {
     top: 0;
+    left: 0;
     z-index: 1200;
     width: 250px;
     padding: 92px 12px 16px;

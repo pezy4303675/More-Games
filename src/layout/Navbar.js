@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { NavbarData } from "./NavbarData";
 import { Link, NavLink } from "react-router-dom";
 import { Gamepad2, Gift, Home, LogIn, Menu, Moon, Smartphone, Sun, Ticket, Trophy, User, X } from "lucide-react";
 import { onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
@@ -110,19 +109,6 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
         </div>
 
         <div className="navbar-right">
-          <div className="nav-links">
-            {NavbarData.map((val, key) => (
-              <NavLink
-                to={val.link}
-                key={key}
-                className="nav-link"
-                title={val.link.replace('/', '') || 'Início'}
-              >
-                {val.icon}
-              </NavLink>
-            ))}
-          </div>
-
           <button
             type="button"
             className="theme-toggle"
@@ -282,27 +268,6 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
           outline: none;
         }
 
-        .nav-links {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-        }
-
-        .nav-link {
-          color: rgba(255, 255, 255, 0.6);
-          padding: 0.6rem;
-          border-radius: 10px;
-          transition: all 0.3s;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-
-        .nav-link:hover, .nav-link.active {
-          color: white;
-          background: rgba(104, 66, 255, 0.15);
-        }
-
         .player-id-badge {
           display: flex;
           align-items: center;
@@ -397,8 +362,6 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
             max-width: none;
           }
           .navbar-right { gap: 0.4rem; }
-          .nav-links { gap: 0.15rem; }
-          .nav-link { padding: 0.4rem; }
           .google-auth-button[aria-label] span { display: none; }
           .google-auth-button { padding: 0.45rem; }
           .google-auth-user { display: none; }
@@ -414,7 +377,6 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
             padding: 0.55rem;
           }
           .navbar-right { gap: 0.2rem; }
-          .nav-link { padding: 0.3rem; }
           .player-id-badge { gap: 0.3rem; padding: 0.35rem; }
           .id-info svg { display: none; }
           .logo { width: 56px; }
