@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { collection, getDocs, addDoc, doc, deleteDoc, updateDoc, query, orderBy } from 'firebase/firestore';
+import { collection, getDocs, addDoc, doc, deleteDoc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { BarChart3, Edit, Eye, Gift, Gamepad2, Heart, LogOut, Plus, Save, Smartphone, Ticket, Trash2, X } from 'lucide-react';
+import { BarChart3, Edit, Eye, Gift, Gamepad2, Heart, LogOut, Plus, Save, Ticket, Trash2, X } from 'lucide-react';
 
 import AddRewardForm from '../components/AddRewardForm';
 
@@ -39,17 +39,6 @@ function Dashboard() {
   const [editingGame, setEditingGame] = useState(null);
   const [analyticsGames, setAnalyticsGames] = useState([]);
 
-  // News State
-  const [newNews, setNewNews] = useState({
-    titulo: '',
-    imagem: '',
-    conteudo: '',
-    downloadLink: '',
-    slideImages: '' // Stores comma-separated URLs for the form
-  });
-  const [newsList, setNewsList] = useState([]);
-  const [editingNews, setEditingNews] = useState(null);
-
   // Rewards State
   const [rewards, setRewards] = useState([]);
   const [editingReward, setEditingReward] = useState(null);
@@ -75,25 +64,6 @@ function Dashboard() {
             ...doc.data()
           }));
           setGames(gamesData);
-        } else if (activeTab === 'news') {
-          const q = query(collection(db, 'apps'), orderBy('createdAt', 'desc'));
-          // Fallback if index not created yet, simpler query
-          try {
-             const querySnapshot = await getDocs(q);
-             const newsData = querySnapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-             }));
-             setNewsList(newsData);
-          } catch (e) {
-             console.warn("Index may be missing, fetching without order", e);
-             const querySnapshot = await getDocs(collection(db, 'apps'));
-             const newsData = querySnapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-             }));
-             setNewsList(newsData);
-          }
         } else if (activeTab === 'analytics') {
           const querySnapshot = await getDocs(collection(db, 'games'));
           const gamesData = querySnapshot.docs.map(doc => ({
@@ -191,98 +161,6 @@ function Dashboard() {
       setEditingGame(null);
   };
 
-  // News Handlers
-  const handleNewsInputChange = (e) => {
-    const { name, value } = e.target;
-    if (editingNews) {
-        setEditingNews(prev => ({ ...prev, [name]: value }));
-    } else {
-        setNewNews(prev => ({ ...prev, [name]: value }));
-    }
-  };
-
-  const handleNewsSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      // Process slide images from string to array
-      const processSlides = (slidesStr) => {
-        if (!slidesStr) return [];
-        if (Array.isArray(slidesStr)) return slidesStr; // Already array (shouldn't happen with form logic but safe)
-        return slidesStr.split(',').map(s => s.trim()).filter(s => s);
-      };
-
-      if (editingNews) {
-          const newsRef = doc(db, 'apps', editingNews.id);
-          const { id, ...newsData } = editingNews;
-          
-          // Ensure slideImages is saved as array
-          const finalData = {
-            ...newsData,
-            slideImages: processSlides(newsData.slideImages)
-          };
-
-          await updateDoc(newsRef, finalData);
-          
-          // Update local list - keep slideImages as array for display, but form uses string
-          // We need to fetch or reconstruct the object correctly
-          setNewsList(prev => prev.map(n => n.id === id ? { ...finalData, id } : n));
-          setEditingNews(null);
-          toast.success('App atualizado com sucesso!');
-      } else {
-          const slides = processSlides(newNews.slideImages);
-          const docData = {
-            ...newNews,
-            slideImages: slides,
-            createdAt: new Date()
-          };
-
-          const docRef = await addDoc(collection(db, 'apps'), docData);
-          setNewsList(prev => [{ ...docData, id: docRef.id, createdAt: { seconds: Date.now() / 1000 } }, ...prev]);
-          setNewNews({
-            titulo: '',
-            imagem: '',
-            conteudo: '',
-            downloadLink: '',
-            slideImages: ''
-          });
-          toast.success('App postado com sucesso!');
-      }
-    } catch (error) {
-      console.error('Erro ao salvar app:', error);
-      toast.error('Erro ao salvar app.');
-    }
-  };
-
-  const handleNewsDelete = async (newsId) => {
-    if (window.confirm('Tem certeza que deseja excluir este app?')) {
-      try {
-        await deleteDoc(doc(db, 'apps', newsId));
-        setNewsList(prev => prev.filter(item => item.id !== newsId));
-        toast.success('App excluído com sucesso!');
-      } catch (error) {
-        console.error('Erro ao excluir app:', error);
-        toast.error('Erro ao excluir app.');
-      }
-    }
-  };
-
-  const startEditNews = (news) => {
-      // Convert array of slides back to comma-separated string for editing
-      const slideImagesStr = Array.isArray(news.slideImages) 
-          ? news.slideImages.join(', ') 
-          : (news.slideImages || '');
-      
-      setEditingNews({
-          ...news,
-          slideImages: slideImagesStr
-      });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const cancelEditNews = () => {
-      setEditingNews(null);
-  };
-
   // Rewards Handlers
   const handleRewardDelete = async (id) => {
     if (window.confirm('Tem certeza que deseja excluir esta recompensa?')) {
@@ -332,13 +210,6 @@ function Dashboard() {
           aria-pressed={activeTab === 'games'}
         >
           <Gamepad2 size={17} /> Gerenciar Jogos
-        </button>
-        <button 
-          onClick={() => { setActiveTab('news'); setEditingNews(null); }}
-          className={`dashboard-tab${activeTab === 'news' ? ' is-active' : ''}`}
-          aria-pressed={activeTab === 'news'}
-        >
-          <Smartphone size={17} /> Gerenciar Apps
         </button>
         <button 
           onClick={() => { setActiveTab('analytics'); }}
@@ -426,58 +297,6 @@ function Dashboard() {
                       </div>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          </div>
-        ) : activeTab === 'news' ? (
-          <div>
-             <div style={{ marginBottom: '3rem' }}>
-                <h2 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem' }}>
-                    {editingNews ? <><Edit size={24} color="#6842ff" /> Editar App</> : <><Plus size={24} color="#6842ff" /> Adicionar Novo App</>}
-                </h2>
-                <form onSubmit={handleNewsSubmit} style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))' }}>
-                    <input name="titulo" value={editingNews ? editingNews.titulo : newNews.titulo} onChange={handleNewsInputChange} placeholder="Nome do App" required style={inputStyle} />
-                    <input name="imagem" value={editingNews ? editingNews.imagem : newNews.imagem} onChange={handleNewsInputChange} placeholder="URL da Imagem (Opcional)" style={inputStyle} />
-                    <input name="downloadLink" value={editingNews ? editingNews.downloadLink : newNews.downloadLink} onChange={handleNewsInputChange} placeholder="Link de Download" required style={{...inputStyle, gridColumn: '1 / -1'}} />
-                    <textarea name="slideImages" value={editingNews ? editingNews.slideImages : newNews.slideImages} onChange={handleNewsInputChange} placeholder="URLs das Imagens do Slide (separadas por vírgula)" style={{...inputStyle, gridColumn: '1 / -1', minHeight: '80px'}} />
-                    <textarea name="conteudo" value={editingNews ? editingNews.conteudo : newNews.conteudo} onChange={handleNewsInputChange} placeholder="Descrição do App" required style={{...inputStyle, minHeight: '200px', gridColumn: '1 / -1'}} />
-                    
-                    <div style={{ gridColumn: '1 / -1', display: 'flex', gap: '1rem', marginTop: '1rem' }}>
-                        <button type="submit" style={{...buttonStyle, flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem'}}>
-                            <Save size={18} /> {editingNews ? 'Atualizar App' : 'Publicar App'}
-                        </button>
-                         {editingNews && (
-                            <button type="button" onClick={cancelEditNews} style={{...buttonStyle, background: '#555', flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem'}}>
-                                <X size={18} /> Cancelar
-                            </button>
-                        )}
-                    </div>
-                </form>
-            </div>
-
-            <h2 style={{ marginBottom: '1.5rem', borderBottom: '1px solid var(--line)', paddingBottom: '0.5rem' }}>Apps Cadastrados ({newsList.length})</h2>
-            <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
-              {newsList.map(news => {
-                const displayImage = news.imagem || (news.slideImages && news.slideImages.length > 0 ? news.slideImages[0] : null);
-                return (
-                <div key={news.id} style={cardStyle}>
-                  {displayImage && <img src={displayImage} alt={news.titulo} style={{ width: '100%', height: '150px', objectFit: 'cover', borderRadius: '10px 10px 0 0' }} />}
-                  <div style={{ padding: '1rem' }}>
-                    <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.2rem' }}>{news.titulo}</h3>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
-                        {news.createdAt?.seconds ? new Date(news.createdAt.seconds * 1000).toLocaleDateString() : 'Data N/A'}
-                    </div>
-                     <div style={{ display: 'flex', gap: '0.5rem' }}>
-                        <button onClick={() => startEditNews(news)} style={{...actionButtonStyle, background: '#4CAF50'}}>
-                            <Edit size={16} /> Editar
-                        </button>
-                        <button onClick={() => handleNewsDelete(news.id)} style={{...actionButtonStyle, background: '#ff4444'}}>
-                            <Trash2 size={16} /> Excluir
-                        </button>
-                    </div>
-                  </div>
-                </div>
                 );
               })}
             </div>

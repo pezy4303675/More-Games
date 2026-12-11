@@ -14,16 +14,12 @@ import Container from './layout/Container';
 import Navbar from './layout/Navbar';
 
 // Pages
-import AppDetalhe from './pages/AppDetalhe';
 import Account from './pages/Account';
-import Apps from './pages/Apps';
 import Contacto from './pages/Contacto';
 import Dashboard from './pages/Dashboard';
 import Home from './pages/Home';
 import Leaderboard from './pages/Leaderboard';
-import Jogosdownload from './pages/Jogosdownload';
 import Login from './pages/Login';
-import Pagames from './pages/Pagames';
 import Privacidade from './pages/Privacidade';
 import Privacidadeflappycopter from './pages/Privacidadeflappycopter';
 import Produto from './pages/Produto';
@@ -37,14 +33,6 @@ const pageMetadata = {
   '/': {
     title: 'More Games | Jogos online grátis',
     description: 'Jogue jogos online grátis no More Games. Explore jogos para navegador e divirta-se sem precisar instalar.'
-  },
-  '/jogos': {
-    title: 'Jogos online grátis | More Games',
-    description: 'Explore jogos online grátis no More Games e jogue direto no navegador.'
-  },
-  '/apps': {
-    title: 'Apps | More Games',
-    description: 'Descubra apps e jogos disponíveis no More Games.'
   },
   '/sobre': {
     title: 'Sobre o More Games',
@@ -87,9 +75,7 @@ function SearchMetadata() {
   useEffect(() => {
     const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
     const metadata = pageMetadata[normalizedPath] || (
-      normalizedPath.startsWith('/produto/') ||
-      normalizedPath.startsWith('/app/') ||
-      normalizedPath.startsWith('/jogos/')
+      normalizedPath.startsWith('/produto/')
         ? { title: 'More Games', description: 'Jogue e descubra mais no More Games.' }
         : pageMetadata['/']
     );
@@ -131,10 +117,6 @@ function App() {
           <Route path='/privacidade' element={<Privacidade/>}/>
           <Route path='/contacto' element={<Contacto/>}/>
           <Route path="/produto/:id" element={<Produto />} />
-          <Route path="/apps" element={<Apps />} />
-          <Route path="/app/:id" element={<AppDetalhe />} />
-          <Route path="/jogos" element={<Pagames />} />
-          <Route path="/jogos/:id" element={<Jogosdownload />} />
           <Route path="/politicaflappycopter" element={<Privacidadeflappycopter />} />
           <Route path="/login" element={<Login />} />
           <Route path="/sobre" element={<Sobre />} />
