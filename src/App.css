@@ -2175,3 +2175,68 @@ outline: none;
     padding: 12px 10px;
   }
 }
+
+#google_translate_element .goog-te-gadget {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+#google_translate_element .goog-te-gadget span {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.55rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+#google_translate_element .goog-te-combo {
+  width: 125px;
+  max-width: 125px;
+  height: 34px;
+  margin: 0;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.75rem;
+}
+
+iframe.skiptranslate,
+.goog-te-banner-frame {
+  display: none !important;
+}
+
+#goog-gt-tt,
+.goog-tooltip {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+@media (max-width: 1100px) {
+  #google_translate_element .goog-te-gadget span {
+    display: none;
+  }
+
+  #google_translate_element .goog-te-combo {
+    width: 95px;
+    max-width: 95px;
+  }
+}
+
+@media (max-width: 420px) {
+  #google_translate_element .goog-te-combo {
+    width: 90px;
+    max-width: 90px;
+  }
+}

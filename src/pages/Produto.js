@@ -150,6 +150,10 @@ export default function Produto() {
         fetchProduto();
     }, [id]);
 
+    useEffect(() => {
+        if (produto?.nome) document.title = `More Games | ${produto.nome}`;
+    }, [produto?.nome]);
+
     const handleLike = async (e) => {
         e.preventDefault();
         if (!produto) return;

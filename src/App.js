@@ -57,6 +57,27 @@ const pageMetadata = {
   '/privacidade': {
     title: 'Política de privacidade | More Games',
     description: 'Leia a política de privacidade do More Games.'
+  },
+  '/politicaflappycopter': {
+    title: 'Política de privacidade – Flappy Copter | More Games'
+  },
+  '/login': {
+    title: 'Entrar | More Games'
+  },
+  '/rewards': {
+    title: 'Recompensas | More Games'
+  },
+  '/redeem': {
+    title: 'Resgatar código | More Games'
+  },
+  '/conta': {
+    title: 'Minha conta | More Games'
+  },
+  '/ranking': {
+    title: 'Ranking | More Games'
+  },
+  '/dashboard': {
+    title: 'Painel de administração | More Games'
   }
 };
 
@@ -65,7 +86,13 @@ function SearchMetadata() {
 
   useEffect(() => {
     const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
-    const metadata = pageMetadata[normalizedPath] || pageMetadata['/'];
+    const metadata = pageMetadata[normalizedPath] || (
+      normalizedPath.startsWith('/produto/') ||
+      normalizedPath.startsWith('/app/') ||
+      normalizedPath.startsWith('/jogos/')
+        ? { title: 'More Games', description: 'Jogue e descubra mais no More Games.' }
+        : pageMetadata['/']
+    );
     const description = document.querySelector('meta[name="description"]');
     const canonical = document.querySelector('link[rel="canonical"]');
 

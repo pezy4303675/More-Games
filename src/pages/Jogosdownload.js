@@ -26,6 +26,10 @@ export default function Jogosdownload() {
     }
   }, [id]);
 
+  useEffect(() => {
+    if (jogos?.nome) document.title = `More Games | ${jogos.nome}`;
+  }, [jogos?.nome]);
+
   if (loading) return <div>Carregando...</div>;
   if (error) return <div>{error}</div>;
   if (!jogos) return <div>Jogo não encontrado</div>;

@@ -61,6 +61,10 @@ export default function AppDetalhe() {
     loadApp();
   }, [db, id]);
 
+  useEffect(() => {
+    if (app?.titulo) document.title = `More Games | ${app.titulo}`;
+  }, [app?.titulo]);
+
   const handleLike = async () => {
     if (!app) return;
     try {
