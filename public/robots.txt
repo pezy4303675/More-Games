@@ -1,4 +1,3 @@
 User-agent: *
-Disallow: /admin/
-Disallow: /produto/
+Allow: /
 Sitemap: https://moregamess.vercel.app/mm.xml

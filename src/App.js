@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import { Analytics } from '@vercel/analytics/react';
 import 'react-toastify/dist/ReactToastify.css';
@@ -32,6 +32,51 @@ import Sobre from './pages/Sobre';
 import TimeTracker from './components/TimeTracker';
 import Redeem from './pages/Redeem';
 
+const siteUrl = 'https://moregamess.vercel.app';
+const pageMetadata = {
+  '/': {
+    title: 'More Games | Jogos online grátis',
+    description: 'Jogue jogos online grátis no More Games. Explore jogos para navegador e divirta-se sem precisar instalar.'
+  },
+  '/jogos': {
+    title: 'Jogos online grátis | More Games',
+    description: 'Explore jogos online grátis no More Games e jogue direto no navegador.'
+  },
+  '/apps': {
+    title: 'Apps | More Games',
+    description: 'Descubra apps e jogos disponíveis no More Games.'
+  },
+  '/sobre': {
+    title: 'Sobre o More Games',
+    description: 'Conheça o More Games, um portal de jogos para navegador e diversão online.'
+  },
+  '/contacto': {
+    title: 'Contato | More Games',
+    description: 'Entre em contato com a equipe do More Games.'
+  },
+  '/privacidade': {
+    title: 'Política de privacidade | More Games',
+    description: 'Leia a política de privacidade do More Games.'
+  }
+};
+
+function SearchMetadata() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+    const metadata = pageMetadata[normalizedPath] || pageMetadata['/'];
+    const description = document.querySelector('meta[name="description"]');
+    const canonical = document.querySelector('link[rel="canonical"]');
+
+    document.title = metadata.title;
+    if (description) description.content = metadata.description;
+    if (canonical) canonical.href = `${siteUrl}${normalizedPath}`;
+  }, [pathname]);
+
+  return null;
+}
+
 function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
@@ -43,6 +88,7 @@ function App() {
 
   return (
     <Router>
+      <SearchMetadata />
       <TimeTracker />
       <ToastContainer position="top-right" autoClose={3000} theme="dark" />
       <Analytics />

@@ -2,19 +2,14 @@
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "More Games",
-  "description": "Mais Jogos – Jogue grátis, sem login! Diversão instantânea com bolsas de jogos online direto no navegador. Sem downloads, sem cadastro. É só entrar e jogar!",
+  "description": "Jogue jogos online grátis no More Games. Explore jogos para navegador e divirta-se sem precisar instalar.",
   "url": "https://moregamess.vercel.app",
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": "https://moregamess.vercel.app/search?q={search_term_string}",
-    "query-input": "required name=search_term_string"
-  },
   "publisher": {
     "@type": "Organization",
     "name": "More Games",
     "logo": {
       "@type": "ImageObject",
-      "url": "https://moregamess.vercel.app/imgs/logo.png"
+      "url": "https://moregamess.vercel.app/favicon_io/android-chrome-512x512.png"
     }
   }
 }
