@@ -23,7 +23,7 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build",
+    "build": "node -e \"const fs=require('fs');fs.rmSync('node_modules/.cache',{recursive:true,force:true});fs.rmSync('build',{recursive:true,force:true})\" && react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },

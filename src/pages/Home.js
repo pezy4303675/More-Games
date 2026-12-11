@@ -3,6 +3,64 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Dice5, Eye, Flame, Gamepad2, Heart, Sparkles, Zap } from "lucide-react";
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
+import styles from './Produto.module.css';
+
+function TopBannerAd() {
+  const adContainerRef = React.useRef(null);
+
+  useEffect(() => {
+    const adContainer = adContainerRef.current;
+    if (!adContainer) return;
+
+    window.atOptions = {
+      key: '9d25479d85e216bf827b5f78f69b1909',
+      format: 'iframe',
+      height: 90,
+      width: 728,
+      params: {}
+    };
+
+    const script = document.createElement('script');
+    script.async = true;
+    script.setAttribute('data-cfasync', 'false');
+    script.setAttribute('fetchpriority', 'low');
+    script.src = 'https://bauval.org/22/9d25479d85e216bf827b5f78f69b1909';
+    adContainer.appendChild(script);
+
+    return () => script.remove();
+  }, []);
+
+  return (
+    <aside className="home-banner-ad" aria-label="Publicidade">
+      <span>Publicidade</span>
+      <div ref={adContainerRef} />
+    </aside>
+  );
+}
+
+function HomeAd() {
+  const adContainerRef = React.useRef(null);
+
+  useEffect(() => {
+    const adContainer = adContainerRef.current;
+    if (!adContainer) return;
+
+    const script = document.createElement('script');
+    script.async = true;
+    script.setAttribute('data-cfasync', 'false');
+    script.src = 'https://bauval.org/21/a96b05239a81b8fdd6c3c31c19786788';
+    adContainer.parentElement.insertBefore(script, adContainer);
+
+    return () => script.remove();
+  }, []);
+
+  return (
+    <aside className={styles['game-ad-section']} aria-label="Publicidade">
+      <span className={styles['game-ad-label']}>Publicidade</span>
+      <div id="container-a96b05239a81b8fdd6c3c31c19786788" ref={adContainerRef} className={styles['game-ad']} />
+    </aside>
+  );
+}
 
 function getProductTags(produto) {
   if (Array.isArray(produto.tags)) {
@@ -124,6 +182,7 @@ function Home({ searchQuery }) {
 
   return (
     <main className="home-page">
+      <TopBannerAd />
       {shortcutCategories.length > 0 && (
         <section className="category-shortcuts" aria-label="Categorias populares">
           {shortcutCategories.map((category, index) => {
@@ -326,6 +385,7 @@ function Home({ searchQuery }) {
         )}
       </section>
 
+      <HomeAd />
     </main>
   );
 }

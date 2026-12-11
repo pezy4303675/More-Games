@@ -84,7 +84,7 @@ function Dashboard() {
       }
     };
     fetchData();
-  }, [db, activeTab]);
+  }, [activeTab]);
 
   const handleLogout = () => {
     localStorage.removeItem('isAuthenticated');

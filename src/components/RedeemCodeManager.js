@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { collection, addDoc, getDocs, deleteDoc, doc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { Trash2 } from 'lucide-react';
@@ -10,14 +10,14 @@ function RedeemCodeManager() {
   const [expiryDate, setExpiryDate] = useState('');
   const [maxRedemptions, setMaxRedemptions] = useState('1');
 
-  const fetchCodes = async () => {
+  const fetchCodes = useCallback(async () => {
     const codesSnapshot = await getDocs(collection(db, 'redeemCodes'));
     setCodes(codesSnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id })));
-  };
+  }, []);
 
   useEffect(() => {
     fetchCodes();
-  }, [db]);
+  }, [fetchCodes]);
 
   const generateCode = () => {
     const code = Math.random().toString(36).substring(2, 8).toUpperCase();

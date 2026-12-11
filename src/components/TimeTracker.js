@@ -8,7 +8,6 @@ import { getOrCreatePlayerId, loadPlayerProgress, savePlayerProgress } from '../
 
 function TimeTracker() {
   const [showAfkCheck, setShowAfkCheck] = useState(false);
-  const [afkTimer, setAfkTimer] = useState(null);
   const [googleUser, setGoogleUser] = useState(null);
   const [accountReady, setAccountReady] = useState(false);
   const syncErrorShown = useRef(false);

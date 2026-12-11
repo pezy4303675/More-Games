@@ -27,6 +27,8 @@ export default function Produto() {
     const [shareStatus, setShareStatus] = useState('');
     const [googleUser, setGoogleUser] = useState(null);
     const frameContainerRef = useRef(null);
+    const adContainerRef = useRef(null);
+
     useEffect(() => onAuthStateChanged(googleAuth, setGoogleUser, (error) => {
         console.error('Erro ao verificar a conta para o histórico:', error);
     }), []);
@@ -44,6 +46,29 @@ export default function Produto() {
             toast.error('Não foi possível guardar este jogo no histórico.');
         });
     }, [googleUser, produto]);
+
+    useEffect(() => {
+        if (loading || !produto) return;
+
+        const adContainer = adContainerRef.current;
+        if (!adContainer) return;
+
+        window.atOptions = {
+            key: '0a5847499a79d7c114e2ef48c5673edf',
+            format: 'iframe',
+            height: 250,
+            width: 300,
+            params: {}
+        };
+
+        const script = document.createElement('script');
+        script.async = true;
+        script.setAttribute('data-cfasync', 'false');
+        script.src = 'https://bauval.org/22/0a5847499a79d7c114e2ef48c5673edf';
+        adContainer.appendChild(script);
+
+        return () => script.remove();
+    }, [loading, produto]);
 
     useEffect(() => {
         const handleFsChange = () => {
@@ -327,6 +352,11 @@ export default function Produto() {
             </div>
           </div>
         </div>
+
+        <aside className={styles['game-ad-section']} aria-label="Publicidade">
+          <span className={styles['game-ad-label']}>Publicidade</span>
+          <div className={styles['game-ad']} ref={adContainerRef} />
+        </aside>
 
         <div className={styles['game-login-help']}>
           <p>
