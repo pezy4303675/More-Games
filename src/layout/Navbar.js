@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Gift, Home, LogIn, Menu, Moon, Sun, Ticket, Trophy, User, X } from "lucide-react";
+import { Gift, Home, Languages, LogIn, Menu, Moon, Sun, Ticket, Trophy, User, X } from "lucide-react";
 import { onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
 import { googleAuth } from "../firebase";
 import { toast } from "react-toastify";
@@ -14,6 +14,50 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
   const [authUser, setAuthUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
+
+  useEffect(() => {
+    const resetGoogleTranslateOffset = () => {
+      if (document.body.style.top !== "0px") {
+        document.body.style.setProperty("top", "0px", "important");
+      }
+    };
+    const bodyStyleObserver = new MutationObserver(resetGoogleTranslateOffset);
+    bodyStyleObserver.observe(document.body, {
+      attributes: true,
+      attributeFilter: ["style"]
+    });
+    resetGoogleTranslateOffset();
+
+    window.googleTranslateElementInit = () => {
+      const TranslateElement = window.google?.translate?.TranslateElement;
+      if (!TranslateElement) {
+        console.error("O seletor de idiomas do Google Translate não ficou disponível.");
+        return;
+      }
+
+      new TranslateElement({
+        pageLanguage: "pt",
+        includedLanguages: "pt,en,es,fr,de,it,ja,ko,zh-CN,ar,ru",
+        autoDisplay: false
+      }, "google_translate_element");
+
+      document.querySelector("#google_translate_element select")
+        ?.setAttribute("aria-label", "Selecionar idioma");
+    };
+
+    if (!document.querySelector("script[data-google-translate]")) {
+      const script = document.createElement("script");
+      script.dataset.googleTranslate = "true";
+      script.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+      script.async = true;
+      script.onerror = () => {
+        console.error("Não foi possível carregar o seletor de idiomas do Google Translate.");
+      };
+      document.body.appendChild(script);
+    }
+
+    return () => bodyStyleObserver.disconnect();
+  }, []);
 
   useEffect(() => {
     // Busca o ID do Jogador gerado pelo TimeTracker
@@ -118,6 +162,11 @@ function Navbar({ setSearchQuery, theme, onToggleTheme }) {
           >
             {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
           </button>
+
+          <div className="language-picker">
+            <Languages size={18} aria-hidden="true" />
+            <div id="google_translate_element" aria-label="Selecionar idioma" style={{ display: "flex", alignItems: "center" }} />
+          </div>
 
           {authReady && (
             <div className="google-auth">
