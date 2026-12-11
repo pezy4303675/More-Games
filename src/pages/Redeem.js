@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { collection, query, where, getDocs, updateDoc, doc } from 'firebase/firestore';
+import { collection, query, where, getDocs, runTransaction, doc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { getOrCreatePlayerId, recordPlayerHistory, savePlayerProgress } from '../playerProgress';
 
@@ -25,23 +25,59 @@ function Redeem() {
       }
 
       const codeDoc = querySnapshot.docs[0];
-      const codeData = codeDoc.data();
 
-      if (codeData.used === true) {
-        setMessage('Este código já foi utilizado.');
+      let reservedCodeData;
+      const playerId = getOrCreatePlayerId();
+      try {
+        reservedCodeData = await runTransaction(db, async (transaction) => {
+          const codeRef = doc(db, 'redeemCodes', codeDoc.id);
+          const latestSnapshot = await transaction.get(codeRef);
+          if (!latestSnapshot.exists()) throw new Error('INVALID');
+
+          const latest = latestSnapshot.data();
+          const maxRedemptions = parseInt(latest.maxRedemptions, 10) || 1;
+          const redemptionCount = parseInt(latest.redemptionCount, 10) || 0;
+
+          if (latest.used === true || redemptionCount >= maxRedemptions) {
+            throw new Error('FULL');
+          }
+
+          if (latest.expiryDate) {
+            const expiry = latest.expiryDate.seconds
+              ? new Date(latest.expiryDate.seconds * 1000)
+              : new Date(latest.expiryDate);
+            if (expiry < new Date()) throw new Error('EXPIRED');
+          }
+
+          const redeemedBy = Array.isArray(latest.redeemedBy) ? latest.redeemedBy : [];
+          if (redeemedBy.includes(playerId)) throw new Error('ALREADY_REDEEMED');
+
+          const nextCount = redemptionCount + 1;
+          transaction.update(codeRef, {
+            redemptionCount: nextCount,
+            redeemedBy: [...redeemedBy, playerId],
+            used: nextCount >= maxRedemptions,
+            usedAt: nextCount >= maxRedemptions ? new Date() : latest.usedAt || null,
+            lastRedeemedAt: new Date()
+          });
+
+          return latest;
+        });
+      } catch (transactionError) {
+        if (transactionError.message === 'FULL') {
+          setMessage('Este código atingiu o limite de resgates.');
+        } else if (transactionError.message === 'EXPIRED') {
+          setMessage('Este código já expirou.');
+        } else if (transactionError.message === 'ALREADY_REDEEMED') {
+          setMessage('Você já resgatou este código.');
+        } else {
+          setMessage('Código inválido.');
+        }
         setLoading(false);
         return;
       }
 
-      // Check for expiration
-      if (codeData.expiryDate) {
-        const expiry = codeData.expiryDate.seconds ? new Date(codeData.expiryDate.seconds * 1000) : new Date(codeData.expiryDate);
-        if (expiry < new Date()) {
-          setMessage('Este código já expirou.');
-          setLoading(false);
-          return;
-        }
-      }
+      const codeData = reservedCodeData;
 
       // Se a recompensa for um número, tratamos como HORAS
       const rewardValue = parseFloat(codeData.reward);
@@ -56,7 +92,7 @@ function Redeem() {
         
         localStorage.setItem('timeOnSite', newLocalTime);
         try {
-          await savePlayerProgress(getOrCreatePlayerId(), newLocalTime);
+          await savePlayerProgress(playerId, newLocalTime);
         } catch (syncError) {
           console.error('Erro ao sincronizar o tempo resgatado:', syncError);
           progressSyncFailed = true;
@@ -64,8 +100,6 @@ function Redeem() {
       } else {
         setMessage(`Sucesso! Você resgatou: ${codeData.reward}`);
       }
-
-      await updateDoc(doc(db, 'redeemCodes', codeDoc.id), { used: true, usedAt: new Date() });
 
       try {
         await recordPlayerHistory({
